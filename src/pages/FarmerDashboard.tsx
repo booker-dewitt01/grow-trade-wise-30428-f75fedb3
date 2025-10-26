@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, Edit2, Trash2, Eye } from "lucide-react";
+import { Plus, Edit2, Trash2, Eye, FileText, AlertTriangle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import RatingDisplay from "@/components/RatingDisplay";
@@ -7,13 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const FarmerDashboard = () => {
+  const navigate = useNavigate();
   const [crops] = useState([
     {
       id: 1,
       name: "Organic Wheat",
+      type: "Hard Wheat",
       quantity: "500 kg",
+      stock: 500,
       expectedPrice: "₹25,000",
       quality: "Grade A",
       bids: 3,
@@ -21,10 +26,39 @@ const FarmerDashboard = () => {
     {
       id: 2,
       name: "Basmati Rice",
+      type: "Basmati",
       quantity: "1000 kg",
+      stock: 1000,
       expectedPrice: "₹60,000",
       quality: "Premium",
       bids: 5,
+    },
+  ]);
+
+  const [bidsReceived] = useState([
+    {
+      id: 1,
+      cropName: "Organic Wheat",
+      bidderName: "Raj Traders",
+      bidderPhoto: "",
+      bidderLocation: "Delhi",
+      bidderContact: "+91 98765 43210",
+      bidderRating: 4.6,
+      amount: "₹26,000",
+      quantity: "500 kg",
+      status: "pending",
+    },
+    {
+      id: 2,
+      cropName: "Basmati Rice",
+      bidderName: "Mumbai Wholesale",
+      bidderPhoto: "",
+      bidderLocation: "Mumbai",
+      bidderContact: "+91 98765 43211",
+      bidderRating: 4.8,
+      amount: "₹62,000",
+      quantity: "800 kg",
+      status: "pending",
     },
   ]);
 
@@ -37,16 +71,33 @@ const FarmerDashboard = () => {
       <main className="container mx-auto px-4 pt-24 pb-12">
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-4xl font-bold text-foreground">Farmer Dashboard</h1>
-            <RatingDisplay rating={farmerRating} size="lg" />
+            <div>
+              <h1 className="text-4xl font-bold text-foreground">Farmer Dashboard</h1>
+              <p className="text-muted-foreground mt-1">Manage your crops and view incoming bids</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <RatingDisplay rating={farmerRating} size="lg" />
+              <Button 
+                variant="outline" 
+                className="rounded-full"
+                onClick={() => navigate("/policies")}
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Policies
+              </Button>
+            </div>
           </div>
-          <p className="text-muted-foreground">Manage your crops and view incoming bids</p>
         </div>
 
         <Tabs defaultValue="crops" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
             <TabsTrigger value="crops" className="rounded-full">My Crops</TabsTrigger>
-            <TabsTrigger value="bids" className="rounded-full">Bids</TabsTrigger>
+            <TabsTrigger value="bids" className="rounded-full">
+              Bids Received
+              {bidsReceived.length > 0 && (
+                <Badge className="ml-2 bg-primary text-primary-foreground">{bidsReceived.length}</Badge>
+              )}
+            </TabsTrigger>
             <TabsTrigger value="deals" className="rounded-full">My Deals</TabsTrigger>
           </TabsList>
 
@@ -73,7 +124,10 @@ const FarmerDashboard = () => {
 
                   <div className="space-y-2 mb-4">
                     <p className="text-sm text-muted-foreground">
-                      Quantity: <span className="font-medium text-foreground">{crop.quantity}</span>
+                      Type: <span className="font-medium text-foreground">{crop.type}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Stock: <span className="font-medium text-foreground">{crop.stock} kg</span>
                     </p>
                     <p className="text-sm text-muted-foreground">
                       Expected: <span className="font-medium text-primary">{crop.expectedPrice}</span>
@@ -102,11 +156,69 @@ const FarmerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="bids" className="space-y-4">
-            <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-              <p className="text-muted-foreground">
-                Bids will appear here once bidders place offers on your crops
+            <div className="flex items-center gap-3 mb-6 p-4 bg-primary/5 rounded-2xl border border-primary/20">
+              <AlertTriangle className="h-5 w-5 text-primary" />
+              <p className="text-sm text-muted-foreground">
+                Cancelling an accepted bid will result in a penalty that lowers your recommendation rating
               </p>
-            </Card>
+            </div>
+
+            {bidsReceived.length === 0 ? (
+              <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+                <p className="text-muted-foreground">
+                  Bids will appear here once bidders place offers on your crops
+                </p>
+              </Card>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2">
+                {bidsReceived.map((bid) => (
+                  <Card
+                    key={bid.id}
+                    className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-foreground">{bid.cropName}</h3>
+                      <Badge className="bg-primary/10 text-primary">New</Badge>
+                    </div>
+
+                    <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
+                      <Avatar className="h-12 w-12 border-2 border-primary/20">
+                        <AvatarImage src={bid.bidderPhoto} />
+                        <AvatarFallback className="bg-primary/10 text-primary">
+                          {bid.bidderName.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground">{bid.bidderName}</p>
+                        <p className="text-sm text-muted-foreground">{bid.bidderLocation}</p>
+                        <RatingDisplay rating={bid.bidderRating} size="sm" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        Bid Amount: <span className="font-semibold text-primary text-lg">{bid.amount}</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Quantity: <span className="font-medium text-foreground">{bid.quantity}</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Contact: <span className="font-medium text-foreground">{bid.bidderContact}</span>
+                      </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button className="flex-1 rounded-full bg-primary hover:bg-primary-dark">
+                        Accept Bid
+                      </Button>
+                      <Button variant="outline" className="flex-1 rounded-full">
+                        Decline
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="deals" className="space-y-4">

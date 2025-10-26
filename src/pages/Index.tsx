@@ -37,23 +37,21 @@ const Index = () => {
             AI-powered platform where transparency meets agriculture
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button
               size="lg"
-              onClick={() => navigate("/farmer")}
+              onClick={() => navigate("/signup")}
               className="text-lg px-8 py-6 rounded-full bg-primary hover:bg-primary-dark shadow-hover transition-all duration-300 hover:scale-105"
             >
-              <Users className="mr-2 h-5 w-5" />
-              I'm a Farmer
+              Get Started
             </Button>
             <Button
               size="lg"
-              onClick={() => navigate("/bidder")}
+              onClick={() => navigate("/login")}
               variant="outline"
               className="text-lg px-8 py-6 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground shadow-soft transition-all duration-300 hover:scale-105"
             >
-              <TrendingUp className="mr-2 h-5 w-5" />
-              I'm a Bidder
+              Sign In
             </Button>
           </div>
         </div>

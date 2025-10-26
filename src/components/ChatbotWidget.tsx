@@ -23,7 +23,10 @@ const ChatbotWidget = () => {
       {isOpen && (
         <Card className="fixed bottom-6 right-6 w-80 h-96 shadow-hover flex flex-col animate-scale-in">
           <div className="flex items-center justify-between p-4 border-b bg-gradient-hero text-primary-foreground rounded-t-lg">
-            <h3 className="font-semibold">AI Assistant</h3>
+            <div>
+              <h3 className="font-semibold">🌾 KisaanSaathi</h3>
+              <p className="text-xs opacity-90">Your farming companion</p>
+            </div>
             <Button
               variant="ghost"
               size="sm"
@@ -38,7 +41,7 @@ const ChatbotWidget = () => {
             <div className="space-y-3">
               <div className="bg-accent p-3 rounded-lg rounded-tl-none">
                 <p className="text-sm">
-                  👋 Hello! I'm your AI assistant. How can I help you today?
+                  🙏 Namaste! I'm KisaanSaathi, your farming companion. I can help you with pricing advice, crop suggestions, and guide you through the platform. How may I assist you today?
                 </p>
               </div>
             </div>
