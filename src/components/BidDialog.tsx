@@ -138,13 +138,6 @@ const BidDialog = ({ open, onOpenChange, crop }: BidDialogProps) => {
               </div>
             </div>
 
-            <div className="bg-primary/10 p-3 rounded-lg">
-              <p className="text-sm text-foreground">
-                <Check className="inline h-4 w-4 mr-1 text-primary" />
-                Your bid is confidential and will only be visible to the farmer after acceptance
-              </p>
-            </div>
-
             <div className="flex gap-3">
               <Button
                 variant="outline"
