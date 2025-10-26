@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Filter, TrendingUp, MapPin } from "lucide-react";
+import { Search, Filter, TrendingUp, MapPin, Sparkles } from "lucide-react";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import RatingDisplay from "@/components/RatingDisplay";
@@ -73,7 +73,10 @@ const BidderDashboard = () => {
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
             <TabsTrigger value="browse" className="rounded-full">Browse Crops</TabsTrigger>
             <TabsTrigger value="mybids" className="rounded-full">My Bids</TabsTrigger>
-            <TabsTrigger value="recommendations" className="rounded-full">AI Recommendations</TabsTrigger>
+            <TabsTrigger value="recommendations" className="rounded-full">
+              <Sparkles className="h-4 w-4 mr-2" />
+              AI Recommendations
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
@@ -144,9 +147,12 @@ const BidderDashboard = () => {
           </TabsContent>
 
           <TabsContent value="recommendations" className="space-y-6">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              <h2 className="text-2xl font-semibold text-foreground">AI-Powered Recommendations</h2>
+            <div className="flex items-center gap-3 mb-4 p-4 bg-primary/5 rounded-2xl border border-primary/20">
+              <Sparkles className="h-6 w-6 text-primary" />
+              <div>
+                <h2 className="text-2xl font-semibold text-foreground">AI-Powered Recommendations</h2>
+                <p className="text-sm text-muted-foreground">Personalized suggestions based on your preferences and market trends</p>
+              </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
