@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Filter, TrendingUp, MapPin, Sparkles } from "lucide-react";
+import { Search, Filter, MapPin } from "lucide-react";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import RatingDisplay from "@/components/RatingDisplay";
@@ -44,21 +44,6 @@ const BidderDashboard = () => {
     },
   ]);
 
-  const recommendations = [
-    {
-      id: 1,
-      name: "Fresh Tomatoes",
-      reason: "High demand in your area",
-      farmerRating: 4.8,
-    },
-    {
-      id: 2,
-      name: "Organic Cotton",
-      reason: "Based on your previous bids",
-      farmerRating: 4.6,
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <NavigationBar />
@@ -70,13 +55,9 @@ const BidderDashboard = () => {
         </div>
 
         <Tabs defaultValue="browse" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
+          <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted rounded-full p-1">
             <TabsTrigger value="browse" className="rounded-full">Browse Crops</TabsTrigger>
             <TabsTrigger value="mybids" className="rounded-full">My Bids</TabsTrigger>
-            <TabsTrigger value="recommendations" className="rounded-full">
-              <Sparkles className="h-4 w-4 mr-2" />
-              AI Recommendations
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
@@ -144,39 +125,6 @@ const BidderDashboard = () => {
                 Your placed bids will appear here
               </p>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="recommendations" className="space-y-6">
-            <div className="flex items-center gap-3 mb-4 p-4 bg-primary/5 rounded-2xl border border-primary/20">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <div>
-                <h2 className="text-2xl font-semibold text-foreground">AI-Powered Recommendations</h2>
-                <p className="text-sm text-muted-foreground">Personalized suggestions based on your preferences and market trends</p>
-              </div>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              {recommendations.map((rec) => (
-                <Card
-                  key={rec.id}
-                  className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-2 border-primary/20"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-xl font-semibold text-foreground">{rec.name}</h3>
-                    <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-                      AI Pick
-                    </Badge>
-                  </div>
-                  
-                  <p className="text-sm text-muted-foreground mb-3">{rec.reason}</p>
-                  
-                  <div className="flex items-center justify-between">
-                    <RatingDisplay rating={rec.farmerRating} size="sm" />
-                    <Button size="sm" className="rounded-full">View Details</Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
           </TabsContent>
         </Tabs>
       </main>
