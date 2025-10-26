@@ -3,6 +3,7 @@ import { Search, Filter, TrendingUp, MapPin } from "lucide-react";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import RatingDisplay from "@/components/RatingDisplay";
+import BidDialog from "@/components/BidDialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const BidderDashboard = () => {
+  const [bidDialogOpen, setBidDialogOpen] = useState(false);
+  const [selectedCrop, setSelectedCrop] = useState<any>(null);
+  
   const [crops] = useState([
     {
       id: 1,
@@ -117,7 +121,13 @@ const BidderDashboard = () => {
                     </div>
                   </div>
 
-                  <Button className="w-full rounded-full bg-primary hover:bg-primary-dark transition-smooth">
+                  <Button 
+                    className="w-full rounded-full bg-primary hover:bg-primary-dark transition-smooth"
+                    onClick={() => {
+                      setSelectedCrop(crop);
+                      setBidDialogOpen(true);
+                    }}
+                  >
                     Place Bid
                   </Button>
                 </Card>
@@ -166,6 +176,14 @@ const BidderDashboard = () => {
       </main>
 
       <ChatbotWidget />
+      
+      {selectedCrop && (
+        <BidDialog
+          open={bidDialogOpen}
+          onOpenChange={setBidDialogOpen}
+          crop={selectedCrop}
+        />
+      )}
     </div>
   );
 };
