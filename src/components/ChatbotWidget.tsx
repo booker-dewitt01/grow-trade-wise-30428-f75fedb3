@@ -41,7 +41,7 @@ const ChatbotWidget = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch("https://devrajsaini-agriconnect.hf.space/chat", {
+      const response = await fetch("https://devrajsaini-agrochatbot.hf.space/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
