@@ -17,20 +17,20 @@ const FarmerDashboard = () => {
     {
       id: 1,
       name: "Organic Wheat",
+      crop: "Wheat",
       type: "Hard Wheat",
-      quantity: "500 kg",
-      stock: 500,
-      expectedPrice: "₹25,000",
+      stock: 5,
+      expectedPrice: "₹2,500",
       quality: "Grade A",
       bids: 3,
     },
     {
       id: 2,
       name: "Basmati Rice",
+      crop: "Rice",
       type: "Basmati",
-      quantity: "1000 kg",
-      stock: 1000,
-      expectedPrice: "₹60,000",
+      stock: 10,
+      expectedPrice: "₹6,000",
       quality: "Premium",
       bids: 5,
     },
@@ -126,13 +126,16 @@ const FarmerDashboard = () => {
 
                   <div className="space-y-2 mb-4">
                     <p className="text-sm text-muted-foreground">
+                      Crop: <span className="font-medium text-foreground">{crop.crop}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
                       Type: <span className="font-medium text-foreground">{crop.type}</span>
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Stock: <span className="font-medium text-foreground">{crop.stock} kg</span>
+                      Stock: <span className="font-medium text-foreground">{crop.stock} quintal</span>
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Expected: <span className="font-medium text-primary">{crop.expectedPrice}</span>
+                      Expected: <span className="font-medium text-primary">{crop.expectedPrice}/quintal</span>
                     </p>
                     <p className="text-sm text-muted-foreground">
                       Bids: <span className="font-medium text-foreground">{crop.bids}</span>

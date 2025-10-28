@@ -24,9 +24,10 @@ const BidderDashboard = () => {
     {
       id: 1,
       name: "Organic Wheat",
+      crop: "Wheat",
       type: "Hard Wheat",
-      stock: 500,
-      expectedPrice: "₹25,000",
+      stock: 5,
+      expectedPrice: "₹2,500",
       quality: "Grade A",
       location: "Punjab",
       farmerName: "Ramesh Kumar",
@@ -38,9 +39,10 @@ const BidderDashboard = () => {
     {
       id: 2,
       name: "Basmati Rice",
+      crop: "Rice",
       type: "Basmati",
-      stock: 1000,
-      expectedPrice: "₹60,000",
+      stock: 10,
+      expectedPrice: "₹6,000",
       quality: "Premium",
       location: "Haryana",
       farmerName: "Suresh Patel",
@@ -52,9 +54,10 @@ const BidderDashboard = () => {
     {
       id: 3,
       name: "Red Lentils",
+      crop: "Lentils",
       type: "Masoor Dal",
-      stock: 300,
-      expectedPrice: "₹18,000",
+      stock: 3,
+      expectedPrice: "₹1,800",
       quality: "Grade B",
       location: "Rajasthan",
       farmerName: "Vijay Singh",
@@ -150,10 +153,13 @@ const BidderDashboard = () => {
 
                   <div className="space-y-3 mb-4">
                     <p className="text-sm text-muted-foreground">
-                      Stock: <span className="font-medium text-foreground">{crop.stock} kg available</span>
+                      Crop: <span className="font-medium text-foreground">{crop.crop}</span>
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Expected: <span className="font-medium text-primary">{crop.expectedPrice}</span>
+                      Stock: <span className="font-medium text-foreground">{crop.stock} quintal available</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Expected: <span className="font-medium text-primary">{crop.expectedPrice}/quintal</span>
                     </p>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <MapPin className="h-3 w-3" />

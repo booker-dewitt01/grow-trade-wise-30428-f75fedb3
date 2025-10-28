@@ -28,11 +28,6 @@ const Services = () => {
             <p className="text-muted-foreground text-center mb-6">
               Get instant answers about farming practices, crop management, and platform guidance from our AI assistant KisaanSaathi.
             </p>
-            <div className="text-center">
-              <p className="text-sm text-muted-foreground">
-                Click the chat icon in the bottom right to start a conversation
-              </p>
-            </div>
           </Card>
 
           <Card className="p-8 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border">
