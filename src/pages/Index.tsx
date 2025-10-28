@@ -3,8 +3,6 @@ import { Sprout, Users, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import heroImage from "@/assets/hero-farmland.jpg";
-import ChatbotWidget from "@/components/ChatbotWidget";
-import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -42,31 +40,19 @@ const Index = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button
               size="lg"
-              onClick={() => navigate("/signup")}
+              onClick={() => navigate("/services")}
               className="text-lg px-8 py-6 rounded-full bg-primary hover:bg-primary-dark shadow-hover transition-all duration-300 hover:scale-105"
             >
               Get Started
             </Button>
             <Button
               size="lg"
-              onClick={() => navigate("/login")}
+              onClick={() => navigate("/auth")}
               variant="outline"
               className="text-lg px-8 py-6 rounded-full border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground shadow-soft transition-all duration-300 hover:scale-105"
             >
-              Sign In
+              Sign In / Login
             </Button>
-            <CropPricePredictorDialog 
-              trigger={
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="text-lg px-8 py-6 rounded-full border-2 border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground shadow-soft transition-all duration-300 hover:scale-105"
-                >
-                  <TrendingUp className="h-5 w-5 mr-2" />
-                  Crop Price Predictor
-                </Button>
-              }
-            />
           </div>
         </div>
       </section>
@@ -114,8 +100,6 @@ const Index = () => {
           </div>
         </div>
       </section>
-
-      <ChatbotWidget />
     </div>
   );
 };
