@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, Eye, FileText, AlertTriangle } from "lucide-react"
 import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
+import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 import RatingDisplay from "@/components/RatingDisplay";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -77,6 +78,7 @@ const FarmerDashboard = () => {
             </div>
             <div className="flex items-center gap-4">
               <RatingDisplay rating={farmerRating} size="lg" />
+              <CropPricePredictorDialog />
               <Button 
                 variant="outline" 
                 className="rounded-full"

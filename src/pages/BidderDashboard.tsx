@@ -3,6 +3,7 @@ import { Search, Filter, MapPin, FileText, AlertTriangle, User } from "lucide-re
 import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
+import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 import RatingDisplay from "@/components/RatingDisplay";
 import BidDialog from "@/components/BidDialog";
 import FarmerProfileDialog from "@/components/FarmerProfileDialog";
@@ -75,14 +76,17 @@ const BidderDashboard = () => {
               <h1 className="text-4xl font-bold text-foreground mb-2">Bidder Dashboard</h1>
               <p className="text-muted-foreground">Browse crops and place smart bids</p>
             </div>
-            <Button 
-              variant="outline" 
-              className="rounded-full"
-              onClick={() => navigate("/policies")}
-            >
-              <FileText className="h-4 w-4 mr-2" />
-              Policies
-            </Button>
+            <div className="flex items-center gap-3">
+              <CropPricePredictorDialog />
+              <Button 
+                variant="outline" 
+                className="rounded-full"
+                onClick={() => navigate("/policies")}
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Policies
+              </Button>
+            </div>
           </div>
         </div>
 
