@@ -84,8 +84,8 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          state: stateMap[selectedState],
-          crop: cropMap[selectedCrop]
+          feature1: stateMap[selectedState],
+          feature2: cropMap[selectedCrop]
         })
       });
 
