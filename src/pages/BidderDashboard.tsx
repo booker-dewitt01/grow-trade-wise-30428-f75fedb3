@@ -7,7 +7,7 @@ import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 import RatingDisplay from "@/components/RatingDisplay";
 import RatingDialog from "@/components/RatingDialog";
 import BidDialog from "@/components/BidDialog";
-import FarmerProfileDialog from "@/components/FarmerProfileDialog";
+import UserProfileDialog from "@/components/UserProfileDialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,9 +22,9 @@ const BidderDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [bidDialogOpen, setBidDialogOpen] = useState(false);
-  const [farmerProfileOpen, setFarmerProfileOpen] = useState(false);
+  const [userProfileOpen, setUserProfileOpen] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState<any>(null);
-  const [selectedFarmer, setSelectedFarmer] = useState<any>(null);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
   const [crops, setCrops] = useState<any[]>([]);
   const [myBids, setMyBids] = useState<any[]>([]);
   const [myDeals, setMyDeals] = useState<any[]>([]);
@@ -96,7 +96,7 @@ const BidderDashboard = () => {
         .select(`
           *,
           crop:crops(name),
-          farmer:profiles!deals_farmer_id_fkey(name, contact_number, location_state)
+          farmer:profiles!deals_farmer_id_fkey(name, contact_number, location_state, recommendation_rating, completed_deals_count)
         `)
         .eq("bidder_id", user?.id)
         .order("created_at", { ascending: false });
@@ -313,7 +313,7 @@ const BidderDashboard = () => {
                           size="sm"
                           className="h-8 px-2"
                           onClick={() => {
-                            setSelectedFarmer({
+                            setSelectedUser({
                               name: crop.farmer?.name,
                               location: crop.farmer?.location_state,
                               rating: crop.farmer?.recommendation_rating || 5.0,
@@ -321,7 +321,7 @@ const BidderDashboard = () => {
                               email: "",
                               totalDeals: 0,
                             });
-                            setFarmerProfileOpen(true);
+                            setUserProfileOpen(true);
                           }}
                         >
                           <User className="h-3 w-3 mr-1" />
@@ -420,9 +420,29 @@ const BidderDashboard = () => {
                     className="p-6 bg-gradient-card shadow-soft rounded-2xl border-border"
                   >
                     <div className="flex items-start justify-between mb-4">
-                      <div>
+                      <div className="flex-1">
                         <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
-                        <p className="text-sm text-muted-foreground">with {deal.farmer?.name}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm text-muted-foreground">with {deal.farmer?.name}</p>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs"
+                            onClick={() => {
+                              setSelectedUser({
+                                name: deal.farmer?.name,
+                                location: deal.farmer?.location_state,
+                                rating: deal.farmer?.recommendation_rating || 4.0,
+                                contact: deal.farmer?.contact_number,
+                                totalDeals: deal.farmer?.completed_deals_count || 0,
+                              });
+                              setUserProfileOpen(true);
+                            }}
+                          >
+                            <User className="h-3 w-3 mr-1" />
+                            View Profile
+                          </Button>
+                        </div>
                       </div>
                       <Badge className={
                         deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled ? "bg-green-500/10 text-green-500" :
@@ -474,13 +494,19 @@ const BidderDashboard = () => {
                       </div>
                     )}
                     
-                    {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled && (
+                    {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled && !deal.bidder_rated && (
                       <Button 
                         className="w-full rounded-full bg-primary hover:bg-primary-dark"
                         onClick={() => openRatingDialog(deal)}
                       >
                         Rate {deal.farmer?.name}
                       </Button>
+                    )}
+                    
+                    {deal.bidder_rated && deal.farmer_rated && (
+                      <div className="text-center py-2">
+                        <p className="text-sm text-muted-foreground">✓ Both parties have rated this deal</p>
+                      </div>
                     )}
                   </Card>
                 ))}
@@ -504,11 +530,11 @@ const BidderDashboard = () => {
         />
       )}
       
-      {selectedFarmer && (
-        <FarmerProfileDialog
-          open={farmerProfileOpen}
-          onOpenChange={setFarmerProfileOpen}
-          farmer={selectedFarmer}
+      {selectedUser && (
+        <UserProfileDialog
+          open={userProfileOpen}
+          onOpenChange={setUserProfileOpen}
+          user={selectedUser}
         />
       )}
 

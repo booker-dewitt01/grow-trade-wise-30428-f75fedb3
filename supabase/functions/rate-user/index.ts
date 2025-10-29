@@ -80,6 +80,14 @@ Deno.serve(async (req) => {
       )
     }
 
+    // Check if user has already rated
+    if ((isFarmer && deal.farmer_rated) || (isBidder && deal.bidder_rated)) {
+      return new Response(
+        JSON.stringify({ error: { code: 'BAD_REQUEST', message: 'You have already rated this deal' } }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
     // Determine who to rate
     const ratedUserId = isFarmer ? deal.bidder_id : deal.farmer_id
 
@@ -127,6 +135,13 @@ Deno.serve(async (req) => {
         rating,
         comment: `Deal rating for deal ${dealId}`
       })
+
+    // Mark that this user has rated
+    const ratingField = isFarmer ? 'farmer_rated' : 'bidder_rated'
+    await supabase
+      .from('deals')
+      .update({ [ratingField]: true })
+      .eq('id', dealId)
 
     console.log(`Rating updated for user ${ratedUserId}: ${oldRating} -> ${newRating}`)
 

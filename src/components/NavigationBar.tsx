@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Sprout, Home, LogOut } from "lucide-react";
+import { Sprout, Home, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -32,14 +32,26 @@ const NavigationBar = () => {
           )}
           
           {user && (
-            <Button 
-              variant="outline" 
-              onClick={signOut}
-              className="rounded-full hover:bg-accent transition-smooth"
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Logout
-            </Button>
+            <>
+              <Button 
+                variant="outline" 
+                asChild
+                className="rounded-full hover:bg-accent transition-smooth"
+              >
+                <Link to="/profile">
+                  <User className="h-4 w-4 mr-2" />
+                  Profile
+                </Link>
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={signOut}
+                className="rounded-full hover:bg-accent transition-smooth"
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Logout
+              </Button>
+            </>
           )}
         </div>
       </div>

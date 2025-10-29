@@ -12,6 +12,7 @@ import Policies from "./pages/Policies";
 import FarmerDashboard from "./pages/FarmerDashboard";
 import BidderDashboard from "./pages/BidderDashboard";
 import NotFound from "./pages/NotFound";
+import Profile from "./pages/Profile";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/services" element={<Services />} />
             <Route path="/policies" element={<Policies />} />
+            <Route path="/profile" element={<Profile />} />
             <Route 
               path="/farmer" 
               element={

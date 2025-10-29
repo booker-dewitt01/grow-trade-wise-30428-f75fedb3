@@ -123,11 +123,13 @@ export type Database = {
           agreed_price_per_quintal: number
           bidder_cancelled: boolean | null
           bidder_id: string
+          bidder_rated: boolean | null
           bidder_sealed: boolean | null
           created_at: string | null
           crop_id: string | null
           farmer_cancelled: boolean | null
           farmer_id: string
+          farmer_rated: boolean | null
           farmer_sealed: boolean | null
           id: string
           penalty_amount: number | null
@@ -140,11 +142,13 @@ export type Database = {
           agreed_price_per_quintal: number
           bidder_cancelled?: boolean | null
           bidder_id: string
+          bidder_rated?: boolean | null
           bidder_sealed?: boolean | null
           created_at?: string | null
           crop_id?: string | null
           farmer_cancelled?: boolean | null
           farmer_id: string
+          farmer_rated?: boolean | null
           farmer_sealed?: boolean | null
           id?: string
           penalty_amount?: number | null
@@ -157,11 +161,13 @@ export type Database = {
           agreed_price_per_quintal?: number
           bidder_cancelled?: boolean | null
           bidder_id?: string
+          bidder_rated?: boolean | null
           bidder_sealed?: boolean | null
           created_at?: string | null
           crop_id?: string | null
           farmer_cancelled?: boolean | null
           farmer_id?: string
+          farmer_rated?: boolean | null
           farmer_sealed?: boolean | null
           id?: string
           penalty_amount?: number | null

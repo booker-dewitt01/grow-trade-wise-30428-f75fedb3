@@ -1,0 +1,244 @@
+import { useState, useEffect } from "react";
+import { User, Mail, Phone, MapPin, Edit2, Save, X } from "lucide-react";
+import NavigationBar from "@/components/NavigationBar";
+import RatingDisplay from "@/components/RatingDisplay";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+
+const Profile = () => {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<any>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [editedProfile, setEditedProfile] = useState({
+    name: "",
+    email: "",
+    contact_number: "",
+    location_state: "",
+  });
+
+  useEffect(() => {
+    if (user) {
+      fetchProfile();
+    }
+  }, [user]);
+
+  const fetchProfile = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user?.id)
+        .single();
+
+      if (error) throw error;
+      setProfile(data);
+      setEditedProfile({
+        name: data.name || "",
+        email: data.email || "",
+        contact_number: data.contact_number || "",
+        location_state: data.location_state || "",
+      });
+    } catch (error: any) {
+      console.error("Error fetching profile:", error);
+      toast.error("Failed to load profile");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          name: editedProfile.name,
+          contact_number: editedProfile.contact_number,
+          location_state: editedProfile.location_state,
+        })
+        .eq("id", user?.id);
+
+      if (error) throw error;
+      
+      toast.success("Profile updated successfully!");
+      setIsEditing(false);
+      fetchProfile();
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      toast.error("Failed to update profile");
+    }
+  };
+
+  const handleCancel = () => {
+    setEditedProfile({
+      name: profile.name || "",
+      email: profile.email || "",
+      contact_number: profile.contact_number || "",
+      location_state: profile.location_state || "",
+    });
+    setIsEditing(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <NavigationBar />
+        <main className="container mx-auto px-4 pt-24 pb-12">
+          <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+            <p className="text-muted-foreground">Loading profile...</p>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <NavigationBar />
+      
+      <main className="container mx-auto px-4 pt-24 pb-12">
+        <div className="max-w-2xl mx-auto">
+          <h1 className="text-4xl font-bold text-foreground mb-8">My Profile</h1>
+          
+          <Card className="p-8 bg-gradient-card shadow-soft rounded-2xl border-border">
+            <div className="flex flex-col items-center mb-8">
+              <Avatar className="h-24 w-24 border-4 border-primary/20 mb-4">
+                <AvatarImage src={profile?.photo_url} />
+                <AvatarFallback className="bg-primary/10 text-primary text-2xl">
+                  {profile?.name?.split(' ').map((n: string) => n[0]).join('') || 'U'}
+                </AvatarFallback>
+              </Avatar>
+              
+              <div className="text-center mb-4">
+                <h2 className="text-2xl font-semibold text-foreground mb-2">
+                  {profile?.name}
+                </h2>
+                <RatingDisplay rating={profile?.recommendation_rating || 4.0} size="lg" />
+                <p className="text-sm text-muted-foreground mt-2">
+                  {profile?.completed_deals_count || 0} deals completed
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {isEditing ? (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                      id="name"
+                      value={editedProfile.name}
+                      onChange={(e) => setEditedProfile({ ...editedProfile, name: e.target.value })}
+                      className="rounded-full"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      value={editedProfile.email}
+                      disabled
+                      className="rounded-full bg-muted"
+                    />
+                    <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="contact">Contact Number</Label>
+                    <Input
+                      id="contact"
+                      value={editedProfile.contact_number}
+                      onChange={(e) => setEditedProfile({ ...editedProfile, contact_number: e.target.value })}
+                      className="rounded-full"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      value={editedProfile.location_state}
+                      onChange={(e) => setEditedProfile({ ...editedProfile, location_state: e.target.value })}
+                      className="rounded-full"
+                    />
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
+                      onClick={handleSave}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Changes
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="flex-1 rounded-full"
+                      onClick={handleCancel}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
+                      <User className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Name</p>
+                        <p className="font-medium text-foreground">{profile?.name}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
+                      <Mail className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Email</p>
+                        <p className="font-medium text-foreground">{profile?.email}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
+                      <Phone className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Contact</p>
+                        <p className="font-medium text-foreground">{profile?.contact_number}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
+                      <MapPin className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Location</p>
+                        <p className="font-medium text-foreground">{profile?.location_state}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button
+                    className="w-full rounded-full bg-primary hover:bg-primary-dark mt-6"
+                    onClick={() => setIsEditing(true)}
+                  >
+                    <Edit2 className="h-4 w-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </>
+              )}
+            </div>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Profile;
