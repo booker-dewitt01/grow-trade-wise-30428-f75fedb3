@@ -351,7 +351,7 @@ export type Database = {
       app_role: "farmer" | "bidder" | "admin"
       bid_status: "placed" | "accepted" | "rejected" | "cancelled" | "completed"
       crop_status: "active" | "sold" | "cancelled"
-      deal_status: "pending" | "completed" | "cancelled"
+      deal_status: "pending" | "completed" | "cancelled" | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -482,7 +482,7 @@ export const Constants = {
       app_role: ["farmer", "bidder", "admin"],
       bid_status: ["placed", "accepted", "rejected", "cancelled", "completed"],
       crop_status: ["active", "sold", "cancelled"],
-      deal_status: ["pending", "completed", "cancelled"],
+      deal_status: ["pending", "completed", "cancelled", "expired"],
     },
   },
 } as const
