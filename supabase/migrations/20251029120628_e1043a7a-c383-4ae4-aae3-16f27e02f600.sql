@@ -1,0 +1,305 @@
+-- Create enum for user roles
+CREATE TYPE public.app_role AS ENUM ('farmer', 'bidder', 'admin');
+
+-- Create enum for crop status
+CREATE TYPE public.crop_status AS ENUM ('active', 'sold', 'cancelled');
+
+-- Create enum for bid status
+CREATE TYPE public.bid_status AS ENUM ('placed', 'accepted', 'rejected', 'cancelled', 'completed');
+
+-- Create enum for deal/transaction status
+CREATE TYPE public.deal_status AS ENUM ('pending', 'completed', 'cancelled');
+
+-- Create profiles table (replaces users table with proper separation from auth.users)
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  photo_url TEXT,
+  contact_number TEXT NOT NULL,
+  location_state TEXT NOT NULL,
+  recommendation_rating NUMERIC DEFAULT 5.0 CHECK (recommendation_rating >= 0 AND recommendation_rating <= 5),
+  penalty_score INTEGER DEFAULT 0 CHECK (penalty_score >= 0),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create user_roles table (CRITICAL: roles must be separate for security)
+CREATE TABLE public.user_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  role public.app_role NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(user_id, role)
+);
+
+-- Create security definer function to check roles (prevents RLS recursion)
+CREATE OR REPLACE FUNCTION public.has_role(_user_id UUID, _role public.app_role)
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.user_roles
+    WHERE user_id = _user_id AND role = _role
+  );
+$$;
+
+-- Create crops table
+CREATE TABLE public.crops (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  farmer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  quality_details JSONB,
+  stock_quintal NUMERIC NOT NULL CHECK (stock_quintal > 0),
+  expected_price_per_quintal NUMERIC NOT NULL CHECK (expected_price_per_quintal > 0),
+  min_sale_quantity_quintal NUMERIC DEFAULT 0.4 CHECK (min_sale_quantity_quintal > 0),
+  location_state TEXT NOT NULL,
+  status public.crop_status DEFAULT 'active',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create bids table
+CREATE TABLE public.bids (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  crop_id UUID REFERENCES public.crops(id) ON DELETE CASCADE NOT NULL,
+  bidder_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  bid_amount_per_quintal NUMERIC NOT NULL CHECK (bid_amount_per_quintal > 0),
+  bid_quantity_quintal NUMERIC NOT NULL CHECK (bid_quantity_quintal > 0),
+  hidden BOOLEAN DEFAULT TRUE,
+  status public.bid_status DEFAULT 'placed',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create deals/transactions table
+CREATE TABLE public.deals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  crop_id UUID REFERENCES public.crops(id) ON DELETE SET NULL,
+  farmer_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL NOT NULL,
+  bidder_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL NOT NULL,
+  agreed_price_per_quintal NUMERIC NOT NULL CHECK (agreed_price_per_quintal > 0),
+  quantity_quintal NUMERIC NOT NULL CHECK (quantity_quintal > 0),
+  farmer_cancelled BOOLEAN DEFAULT FALSE,
+  bidder_cancelled BOOLEAN DEFAULT FALSE,
+  penalty_applied_to TEXT CHECK (penalty_applied_to IN ('farmer', 'bidder')),
+  penalty_amount NUMERIC DEFAULT 0 CHECK (penalty_amount >= 0),
+  status public.deal_status DEFAULT 'pending',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create reviews table
+CREATE TABLE public.reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reviewer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  reviewee_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  comment TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  CHECK (reviewer_id != reviewee_id)
+);
+
+-- Create policies table
+CREATE TABLE public.policies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  content_html TEXT NOT NULL,
+  effective_date DATE NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create indexes for performance
+CREATE UNIQUE INDEX idx_profiles_email ON public.profiles(email);
+CREATE INDEX idx_user_roles_user_id ON public.user_roles(user_id);
+CREATE INDEX idx_crops_farmer_id ON public.crops(farmer_id);
+CREATE INDEX idx_crops_name_location_type ON public.crops(name, location_state, type);
+CREATE INDEX idx_crops_status ON public.crops(status) WHERE status = 'active';
+CREATE INDEX idx_bids_crop_id ON public.bids(crop_id);
+CREATE INDEX idx_bids_bidder_id ON public.bids(bidder_id);
+CREATE INDEX idx_bids_placed ON public.bids(status) WHERE status = 'placed';
+CREATE INDEX idx_deals_farmer_id ON public.deals(farmer_id);
+CREATE INDEX idx_deals_bidder_id ON public.deals(bidder_id);
+CREATE INDEX idx_reviews_reviewee_id ON public.reviews(reviewee_id);
+
+-- Enable Row Level Security
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.crops ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bids ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.deals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.policies ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies for profiles
+CREATE POLICY "Users can view all profiles"
+  ON public.profiles FOR SELECT
+  USING (true);
+
+CREATE POLICY "Users can update their own profile"
+  ON public.profiles FOR UPDATE
+  USING (auth.uid() = id);
+
+CREATE POLICY "Users can insert their own profile"
+  ON public.profiles FOR INSERT
+  WITH CHECK (auth.uid() = id);
+
+-- RLS Policies for user_roles
+CREATE POLICY "Users can view their own roles"
+  ON public.user_roles FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Admins can manage all roles"
+  ON public.user_roles FOR ALL
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- RLS Policies for crops
+CREATE POLICY "Anyone can view active crops"
+  ON public.crops FOR SELECT
+  USING (status = 'active' OR farmer_id = auth.uid() OR public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Farmers can insert their own crops"
+  ON public.crops FOR INSERT
+  WITH CHECK (public.has_role(auth.uid(), 'farmer') AND farmer_id = auth.uid());
+
+CREATE POLICY "Farmers can update their own crops"
+  ON public.crops FOR UPDATE
+  USING (public.has_role(auth.uid(), 'farmer') AND farmer_id = auth.uid());
+
+CREATE POLICY "Farmers can delete their own crops"
+  ON public.crops FOR DELETE
+  USING (public.has_role(auth.uid(), 'farmer') AND farmer_id = auth.uid());
+
+-- RLS Policies for bids
+CREATE POLICY "Bidders can view their own bids"
+  ON public.bids FOR SELECT
+  USING (bidder_id = auth.uid() OR public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Farmers can view bids on their crops"
+  ON public.bids FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.crops
+      WHERE crops.id = bids.crop_id AND crops.farmer_id = auth.uid()
+    )
+  );
+
+CREATE POLICY "Bidders can insert their own bids"
+  ON public.bids FOR INSERT
+  WITH CHECK (public.has_role(auth.uid(), 'bidder') AND bidder_id = auth.uid());
+
+CREATE POLICY "Bidders can update their own bids"
+  ON public.bids FOR UPDATE
+  USING (public.has_role(auth.uid(), 'bidder') AND bidder_id = auth.uid());
+
+CREATE POLICY "Farmers can update bids on their crops"
+  ON public.bids FOR UPDATE
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.crops
+      WHERE crops.id = bids.crop_id AND crops.farmer_id = auth.uid()
+    )
+  );
+
+-- RLS Policies for deals
+CREATE POLICY "Users can view their own deals"
+  ON public.deals FOR SELECT
+  USING (farmer_id = auth.uid() OR bidder_id = auth.uid() OR public.has_role(auth.uid(), 'admin'));
+
+CREATE POLICY "Users can insert deals they're part of"
+  ON public.deals FOR INSERT
+  WITH CHECK (farmer_id = auth.uid() OR bidder_id = auth.uid());
+
+CREATE POLICY "Users can update their own deals"
+  ON public.deals FOR UPDATE
+  USING (farmer_id = auth.uid() OR bidder_id = auth.uid());
+
+-- RLS Policies for reviews
+CREATE POLICY "Anyone can view reviews"
+  ON public.reviews FOR SELECT
+  USING (true);
+
+CREATE POLICY "Users can insert their own reviews"
+  ON public.reviews FOR INSERT
+  WITH CHECK (reviewer_id = auth.uid());
+
+CREATE POLICY "Users can update their own reviews"
+  ON public.reviews FOR UPDATE
+  USING (reviewer_id = auth.uid());
+
+-- RLS Policies for policies
+CREATE POLICY "Anyone can view policies"
+  ON public.policies FOR SELECT
+  USING (true);
+
+CREATE POLICY "Admins can manage policies"
+  ON public.policies FOR ALL
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- Create trigger function for updated_at
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+-- Add triggers for updated_at
+CREATE TRIGGER update_profiles_updated_at
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_crops_updated_at
+  BEFORE UPDATE ON public.crops
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_bids_updated_at
+  BEFORE UPDATE ON public.bids
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_deals_updated_at
+  BEFORE UPDATE ON public.deals
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER update_policies_updated_at
+  BEFORE UPDATE ON public.policies
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- Trigger to auto-create profile on user signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, name, email, contact_number, location_state)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'name', 'User'),
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'contact_number', ''),
+    COALESCE(NEW.raw_user_meta_data->>'location_state', 'Maharashtra')
+  );
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
