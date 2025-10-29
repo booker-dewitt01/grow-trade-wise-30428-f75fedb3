@@ -1,0 +1,297 @@
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+const cropFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  type: z.string().min(2, "Type must be at least 2 characters"),
+  stock_quintal: z.coerce.number().min(0.5, "Minimum stock is 0.5 quintal (50 kg)"),
+  expected_price_per_quintal: z.coerce.number().min(1, "Price must be greater than 0"),
+  min_sale_quantity_quintal: z.coerce.number().min(0.4, "Minimum is 0.4 quintal (40 kg)").optional(),
+  location_state: z.string().min(2, "Location is required"),
+  quality_grade: z.string().optional(),
+  quality_notes: z.string().optional(),
+});
+
+type CropFormValues = z.infer<typeof cropFormSchema>;
+
+interface CropFormDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  crop?: any;
+  onSuccess: () => void;
+}
+
+const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogProps) => {
+  const { user } = useAuth();
+  const isEdit = !!crop;
+
+  const form = useForm<CropFormValues>({
+    resolver: zodResolver(cropFormSchema),
+    defaultValues: {
+      name: "",
+      type: "",
+      stock_quintal: 0.5,
+      expected_price_per_quintal: 0,
+      min_sale_quantity_quintal: 0.4,
+      location_state: "",
+      quality_grade: "",
+      quality_notes: "",
+    },
+  });
+
+  useEffect(() => {
+    if (crop) {
+      form.reset({
+        name: crop.name,
+        type: crop.type,
+        stock_quintal: crop.stock_quintal,
+        expected_price_per_quintal: crop.expected_price_per_quintal,
+        min_sale_quantity_quintal: crop.min_sale_quantity_quintal || 0.4,
+        location_state: crop.location_state,
+        quality_grade: crop.quality_details?.grade || "",
+        quality_notes: crop.quality_details?.notes || "",
+      });
+    } else {
+      form.reset({
+        name: "",
+        type: "",
+        stock_quintal: 0.5,
+        expected_price_per_quintal: 0,
+        min_sale_quantity_quintal: 0.4,
+        location_state: "",
+        quality_grade: "",
+        quality_notes: "",
+      });
+    }
+  }, [crop, form]);
+
+  const onSubmit = async (values: CropFormValues) => {
+    if (!user) {
+      toast.error("You must be logged in");
+      return;
+    }
+
+    try {
+      const quality_details: any = {};
+      if (values.quality_grade) quality_details.grade = values.quality_grade;
+      if (values.quality_notes) quality_details.notes = values.quality_notes;
+
+      const cropData = {
+        name: values.name,
+        type: values.type,
+        stock_quintal: values.stock_quintal,
+        expected_price_per_quintal: values.expected_price_per_quintal,
+        min_sale_quantity_quintal: values.min_sale_quantity_quintal || 0.4,
+        location_state: values.location_state,
+        quality_details: Object.keys(quality_details).length > 0 ? quality_details : null,
+        farmer_id: user.id,
+        status: 'active' as const,
+      };
+
+      if (isEdit) {
+        const { error } = await supabase
+          .from("crops")
+          .update(cropData)
+          .eq("id", crop.id);
+
+        if (error) throw error;
+        toast.success("Crop updated successfully!");
+      } else {
+        const { error } = await supabase
+          .from("crops")
+          .insert([cropData]);
+
+        if (error) throw error;
+        toast.success("Crop listed successfully!");
+      }
+
+      onSuccess();
+      onOpenChange(false);
+      form.reset();
+    } catch (error: any) {
+      console.error("Error saving crop:", error);
+      toast.error(error.message || "Failed to save crop");
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl bg-gradient-card rounded-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">
+            {isEdit ? "Edit Crop" : "Add New Crop"}
+          </DialogTitle>
+          <DialogDescription>
+            {isEdit ? "Update your crop listing details" : "List a new crop for bidding"}
+          </DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Crop Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Organic Wheat" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Crop Type</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Hard Wheat, Basmati" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="stock_quintal"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Stock (Quintal)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.1" min="0.5" placeholder="Min 0.5" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="expected_price_per_quintal"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Expected Price (₹/Quintal)</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="100" min="1" placeholder="2500" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="min_sale_quantity_quintal"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Minimum Sale Quantity (Quintal)</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.1" min="0.4" placeholder="0.4" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="location_state"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Location (State)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Punjab, Maharashtra" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="quality_grade"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Quality Grade (Optional)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Grade A, Premium" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="quality_notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Quality Notes (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Additional quality details..." 
+                      className="resize-none" 
+                      rows={3}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex gap-3 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="flex-1 rounded-full"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting ? "Saving..." : isEdit ? "Update Crop" : "Add Crop"}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default CropFormDialog;

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Search, Filter, MapPin, FileText, AlertTriangle, User } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, Filter, MapPin, FileText, AlertTriangle, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
@@ -12,61 +12,128 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 const BidderDashboard = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [bidDialogOpen, setBidDialogOpen] = useState(false);
   const [farmerProfileOpen, setFarmerProfileOpen] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState<any>(null);
   const [selectedFarmer, setSelectedFarmer] = useState<any>(null);
-  
-  const [crops] = useState([
-    {
-      id: 1,
-      name: "Organic Wheat",
-      crop: "Wheat",
-      type: "Hard Wheat",
-      stock: 5,
-      expectedPrice: "₹2,500",
-      quality: "Grade A",
-      location: "Punjab",
-      farmerName: "Ramesh Kumar",
-      farmerRating: 4.7,
-      farmerContact: "+91 98765 12345",
-      farmerEmail: "ramesh@example.com",
-      isRecommended: true,
-    },
-    {
-      id: 2,
-      name: "Basmati Rice",
-      crop: "Rice",
-      type: "Basmati",
-      stock: 10,
-      expectedPrice: "₹6,000",
-      quality: "Premium",
-      location: "Haryana",
-      farmerName: "Suresh Patel",
-      farmerRating: 4.9,
-      farmerContact: "+91 98765 12346",
-      farmerEmail: "suresh@example.com",
-      isRecommended: true,
-    },
-    {
-      id: 3,
-      name: "Red Lentils",
-      crop: "Lentils",
-      type: "Masoor Dal",
-      stock: 3,
-      expectedPrice: "₹1,800",
-      quality: "Grade B",
-      location: "Rajasthan",
-      farmerName: "Vijay Singh",
-      farmerRating: 4.5,
-      farmerContact: "+91 98765 12347",
-      farmerEmail: "vijay@example.com",
-      isRecommended: false,
-    },
-  ]);
+  const [crops, setCrops] = useState<any[]>([]);
+  const [myBids, setMyBids] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    fetchCrops();
+    if (user) {
+      fetchMyBids();
+    }
+  }, [user]);
+
+  const fetchCrops = async () => {
+    try {
+      let query = supabase
+        .from("crops")
+        .select(`
+          *,
+          farmer:profiles!crops_farmer_id_fkey(name, contact_number, location_state, recommendation_rating)
+        `)
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
+
+      if (searchQuery) {
+        query = query.or(`name.ilike.%${searchQuery}%,type.ilike.%${searchQuery}%`);
+      }
+
+      const { data, error } = await query;
+
+      if (error) throw error;
+      setCrops(data || []);
+    } catch (error: any) {
+      console.error("Error fetching crops:", error);
+      toast.error("Failed to load crops");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchMyBids = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("bids")
+        .select(`
+          *,
+          crop:crops(name, farmer_id, farmer:profiles!crops_farmer_id_fkey(name, contact_number))
+        `)
+        .eq("bidder_id", user?.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setMyBids(data || []);
+    } catch (error: any) {
+      console.error("Error fetching bids:", error);
+      toast.error("Failed to load your bids");
+    }
+  };
+
+  const handleCancelBid = async (bidId: string, bidStatus: string) => {
+    if (bidStatus === "accepted") {
+      if (!confirm("Cancelling an accepted bid will result in a penalty. Continue?")) return;
+    }
+
+    try {
+      if (bidStatus === "placed") {
+        const { error } = await supabase
+          .from("bids")
+          .update({ status: "cancelled" })
+          .eq("id", bidId);
+
+        if (error) throw error;
+        toast.success("Bid cancelled");
+      } else if (bidStatus === "accepted") {
+        const { data: bidData } = await supabase
+          .from("bids")
+          .select("crop_id")
+          .eq("id", bidId)
+          .single();
+
+        const { data: dealData } = await supabase
+          .from("deals")
+          .select("id")
+          .eq("crop_id", bidData?.crop_id)
+          .eq("bidder_id", user?.id)
+          .eq("status", "pending")
+          .single();
+
+        if (dealData) {
+          const response = await supabase.functions.invoke("cancel-deal", {
+            body: { deal_id: dealData.id },
+          });
+
+          if (response.error) throw response.error;
+          toast.success("Deal cancelled");
+        }
+      }
+
+      fetchMyBids();
+    } catch (error: any) {
+      console.error("Error cancelling bid:", error);
+      toast.error(error.message || "Failed to cancel bid");
+    }
+  };
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchCrops();
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -111,90 +178,84 @@ const BidderDashboard = () => {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search crops by name..."
+                  placeholder="Search crops by name or type..."
                   className="pl-10 rounded-full border-border"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <Button variant="outline" className="rounded-full">
-                <Filter className="h-4 w-4 mr-2" />
-                Filters
-              </Button>
             </div>
 
             <div className="mb-4">
-              <h2 className="text-2xl font-semibold text-foreground mb-2">🌟 AI Recommended for You</h2>
-              <p className="text-sm text-muted-foreground">Based on your preferences and market trends</p>
+              <h2 className="text-2xl font-semibold text-foreground mb-2">Available Crops</h2>
+              <p className="text-sm text-muted-foreground">Browse and place bids on listed crops</p>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {crops.map((crop) => (
-                <Card
-                  key={crop.id}
-                  className={`p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl ${
-                    crop.isRecommended ? 'border-2 border-primary/40' : 'border-border'
-                  }`}
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
-                      <p className="text-sm text-muted-foreground">{crop.type}</p>
-                    </div>
-                    <div className="flex flex-col gap-1 items-end">
-                      <Badge className="bg-primary text-primary-foreground">
-                        {crop.quality}
-                      </Badge>
-                      {crop.isRecommended && (
-                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-xs">
-                          AI Pick
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 mb-4">
-                    <p className="text-sm text-muted-foreground">
-                      Crop: <span className="font-medium text-foreground">{crop.crop}</span>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Stock: <span className="font-medium text-foreground">{crop.stock} quintal available</span>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Expected: <span className="font-medium text-primary">{crop.expectedPrice}/quintal</span>
-                    </p>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <MapPin className="h-3 w-3" />
-                      <span>{crop.location}</span>
-                    </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-border">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">Farmer:</span>
-                        <RatingDisplay rating={crop.farmerRating} size="sm" />
+            {loading ? (
+              <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+                <p className="text-muted-foreground">Loading crops...</p>
+              </Card>
+            ) : crops.length === 0 ? (
+              <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+                <p className="text-muted-foreground">No crops available at the moment</p>
+              </Card>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {crops.map((crop) => (
+                  <Card
+                    key={crop.id}
+                    className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
+                  >
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
+                        <p className="text-sm text-muted-foreground">{crop.type}</p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 px-2"
-                        onClick={() => {
-                          setSelectedFarmer({
-                            name: crop.farmerName,
-                            location: crop.location,
-                            rating: crop.farmerRating,
-                            contact: crop.farmerContact,
-                            email: crop.farmerEmail,
-                            totalDeals: 25,
-                          });
-                          setFarmerProfileOpen(true);
-                        }}
-                      >
-                        <User className="h-3 w-3 mr-1" />
-                        View
-                      </Button>
+                      <Badge className="bg-primary text-primary-foreground">
+                        {crop.quality_details?.grade || "Standard"}
+                      </Badge>
                     </div>
-                  </div>
 
-                  <div className="flex gap-2">
+                    <div className="space-y-3 mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        Stock: <span className="font-medium text-foreground">{crop.stock_quintal} quintal available</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Expected: <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
+                      </p>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <MapPin className="h-3 w-3" />
+                        <span>{crop.location_state}</span>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-border">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">Farmer:</span>
+                          <RatingDisplay rating={crop.farmer?.recommendation_rating || 5.0} size="sm" />
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2"
+                          onClick={() => {
+                            setSelectedFarmer({
+                              name: crop.farmer?.name,
+                              location: crop.farmer?.location_state,
+                              rating: crop.farmer?.recommendation_rating || 5.0,
+                              contact: crop.farmer?.contact_number,
+                              email: "",
+                              totalDeals: 0,
+                            });
+                            setFarmerProfileOpen(true);
+                          }}
+                        >
+                          <User className="h-3 w-3 mr-1" />
+                          View
+                        </Button>
+                      </div>
+                    </div>
+
                     <Button 
-                      className="flex-1 rounded-full bg-primary hover:bg-primary-dark transition-smooth"
+                      className="w-full rounded-full bg-primary hover:bg-primary-dark transition-smooth"
                       onClick={() => {
                         setSelectedCrop(crop);
                         setBidDialogOpen(true);
@@ -202,36 +263,70 @@ const BidderDashboard = () => {
                     >
                       Place Bid
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => {
-                        setSelectedFarmer({
-                          name: crop.farmerName,
-                          location: crop.location,
-                          rating: crop.farmerRating,
-                          contact: crop.farmerContact,
-                          email: crop.farmerEmail,
-                          totalDeals: 25,
-                        });
-                        setFarmerProfileOpen(true);
-                      }}
-                    >
-                      <User className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="mybids" className="space-y-4">
-            <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-              <p className="text-muted-foreground">
-                Your placed bids will appear here
-              </p>
-            </Card>
+            {myBids.length === 0 ? (
+              <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+                <p className="text-muted-foreground">
+                  Your placed bids will appear here
+                </p>
+              </Card>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2">
+                {myBids.map((bid) => (
+                  <Card
+                    key={bid.id}
+                    className="p-6 bg-gradient-card shadow-soft rounded-2xl border-border"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
+                        <p className="text-sm text-muted-foreground">Farmer: {bid.crop?.farmer?.name}</p>
+                      </div>
+                      <Badge className={
+                        bid.status === "accepted" ? "bg-green-500/10 text-green-500" :
+                        bid.status === "rejected" ? "bg-red-500/10 text-red-500" :
+                        bid.status === "cancelled" ? "bg-gray-500/10 text-gray-500" :
+                        "bg-primary/10 text-primary"
+                      }>
+                        {bid.status}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-2 mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        Your Bid: <span className="font-semibold text-primary">₹{bid.bid_amount_per_quintal}/quintal</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Quantity: <span className="font-medium text-foreground">{bid.bid_quantity_quintal} quintal</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Total: <span className="font-semibold text-primary">₹{(bid.bid_amount_per_quintal * bid.bid_quantity_quintal).toFixed(2)}</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Contact: <span className="font-medium text-foreground">{bid.crop?.farmer?.contact_number}</span>
+                      </p>
+                    </div>
+
+                    {(bid.status === "placed" || bid.status === "accepted") && (
+                      <Button 
+                        variant="outline" 
+                        className="w-full rounded-full text-destructive"
+                        onClick={() => handleCancelBid(bid.id, bid.status)}
+                      >
+                        <X className="h-4 w-4 mr-1" />
+                        Cancel Bid
+                      </Button>
+                    )}
+                  </Card>
+                ))}
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </main>
@@ -243,6 +338,10 @@ const BidderDashboard = () => {
           open={bidDialogOpen}
           onOpenChange={setBidDialogOpen}
           crop={selectedCrop}
+          onSuccess={() => {
+            fetchMyBids();
+            fetchCrops();
+          }}
         />
       )}
       
