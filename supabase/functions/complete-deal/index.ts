@@ -71,11 +71,11 @@ Deno.serve(async (req) => {
       )
     }
 
-    // Mark deal as completed
+    // Mark deal as expired (both sealed = completed)
     const { error: updateError } = await supabase
       .from('deals')
       .update({
-        status: 'completed',
+        status: 'expired',
         updated_at: new Date().toISOString()
       })
       .eq('id', dealId)

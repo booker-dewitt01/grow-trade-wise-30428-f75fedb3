@@ -47,6 +47,7 @@ const FarmerDashboard = () => {
         .from("crops")
         .select("*")
         .eq("farmer_id", user?.id)
+        .eq("status", "active")
         .order("created_at", { ascending: false });
 
       if (error) throw error;

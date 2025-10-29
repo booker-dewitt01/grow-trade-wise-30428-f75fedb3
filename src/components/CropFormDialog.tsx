@@ -25,8 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
 const cropFormSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  type: z.string().min(2, "Type must be at least 2 characters"),
+  name: z.string().min(2, "Crop name must be at least 2 characters"),
   stock_quintal: z.coerce.number().min(0.5, "Minimum stock is 0.5 quintal (50 kg)"),
   expected_price_per_quintal: z.coerce.number().min(1, "Price must be greater than 0"),
   min_sale_quantity_quintal: z.coerce.number().min(0.4, "Minimum is 0.4 quintal (40 kg)").optional(),
@@ -52,7 +51,6 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
     resolver: zodResolver(cropFormSchema),
     defaultValues: {
       name: "",
-      type: "",
       stock_quintal: 0.5,
       expected_price_per_quintal: 0,
       min_sale_quantity_quintal: 0.4,
@@ -66,7 +64,6 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
     if (crop) {
       form.reset({
         name: crop.name,
-        type: crop.type,
         stock_quintal: crop.stock_quintal,
         expected_price_per_quintal: crop.expected_price_per_quintal,
         min_sale_quantity_quintal: crop.min_sale_quantity_quintal || 0.4,
@@ -77,7 +74,6 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
     } else {
       form.reset({
         name: "",
-        type: "",
         stock_quintal: 0.5,
         expected_price_per_quintal: 0,
         min_sale_quantity_quintal: 0.4,
@@ -101,7 +97,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
 
       const cropData = {
         name: values.name,
-        type: values.type,
+        type: values.name, // Use name as type for consistency
         stock_quintal: values.stock_quintal,
         expected_price_per_quintal: values.expected_price_per_quintal,
         min_sale_quantity_quintal: values.min_sale_quantity_quintal || 0.4,
@@ -156,23 +152,9 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crop Name</FormLabel>
+                  <FormLabel>Crop</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Organic Wheat" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Crop Type</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Hard Wheat, Basmati" {...field} />
+                    <Input placeholder="e.g., Organic Wheat, Basmati Rice" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -201,7 +183,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                   <FormItem>
                     <FormLabel>Expected Price (₹/Quintal)</FormLabel>
                     <FormControl>
-                      <Input type="number" step="100" min="1" placeholder="2500" {...field} />
+                      <Input type="number" step="0.01" min="1" placeholder="2500" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
