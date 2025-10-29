@@ -141,7 +141,7 @@ const FarmerDashboard = () => {
   const handleAcceptBid = async (bidId: string) => {
     try {
       const response = await supabase.functions.invoke("accept-bid", {
-        body: { bid_id: bidId },
+        body: { bidId },
       });
 
       if (response.error) throw response.error;
@@ -159,7 +159,7 @@ const FarmerDashboard = () => {
   const handleRejectBid = async (bidId: string) => {
     try {
       const response = await supabase.functions.invoke("reject-bid", {
-        body: { bid_id: bidId },
+        body: { bidId },
       });
 
       if (response.error) throw response.error;
@@ -175,7 +175,7 @@ const FarmerDashboard = () => {
   const handleCompleteDeal = async (dealId: string) => {
     try {
       const response = await supabase.functions.invoke("complete-deal", {
-        body: { deal_id: dealId },
+        body: { dealId },
       });
 
       if (response.error) throw response.error;
@@ -193,7 +193,7 @@ const FarmerDashboard = () => {
 
     try {
       const response = await supabase.functions.invoke("cancel-deal", {
-        body: { deal_id: dealId },
+        body: { dealId },
       });
 
       if (response.error) throw response.error;
