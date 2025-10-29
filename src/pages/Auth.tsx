@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,17 +7,41 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { z } from "zod";
+
+const signupSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  confirmPassword: z.string(),
+  contact_number: z.string().min(10, "Contact number must be at least 10 digits"),
+  location_state: z.string().min(2, "Please select a state"),
+  userType: z.enum(["farmer", "bidder"])
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"]
+});
+
+const loginSchema = z.object({
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(1, "Password is required")
+});
 
 const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { signUp, signIn, user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
   const [signupData, setSignupData] = useState({
+    name: "",
     email: "",
     password: "",
     confirmPassword: "",
-    userType: "farmer"
+    contact_number: "",
+    location_state: "Maharashtra",
+    userType: "farmer" as "farmer" | "bidder"
   });
 
   const [loginData, setLoginData] = useState({
@@ -25,52 +49,106 @@ const Auth = () => {
     password: ""
   });
 
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      navigate("/farmer"); // Will be redirected based on role
+    }
+  }, [user, navigate]);
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (signupData.password !== signupData.confirmPassword) {
-      toast({
-        title: "Error",
-        description: "Passwords do not match",
-        variant: "destructive"
+    try {
+      // Validate input
+      const validatedData = signupSchema.parse(signupData);
+      
+      setIsLoading(true);
+      
+      const { error } = await signUp({
+        name: validatedData.name,
+        email: validatedData.email,
+        password: validatedData.password,
+        contact_number: validatedData.contact_number,
+        location_state: validatedData.location_state,
+        role: validatedData.userType
       });
-      return;
-    }
 
-    setIsLoading(true);
-    
-    // Simulate signup process
-    setTimeout(() => {
+      if (error) {
+        toast({
+          title: "Signup Failed",
+          description: error.message,
+          variant: "destructive"
+        });
+        return;
+      }
+
       toast({
         title: "Account created!",
         description: "Welcome to AgriConnect"
       });
-      
-      // Navigate based on user type
-      if (signupData.userType === "farmer") {
-        navigate("/farmer");
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Validation Error",
+          description: error.errors[0].message,
+          variant: "destructive"
+        });
       } else {
-        navigate("/bidder");
+        toast({
+          title: "Error",
+          description: "An unexpected error occurred",
+          variant: "destructive"
+        });
       }
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     
-    // Simulate login process
-    setTimeout(() => {
+    try {
+      // Validate input
+      const validatedData = loginSchema.parse(loginData);
+      
+      setIsLoading(true);
+      
+      const { error } = await signIn(validatedData.email, validatedData.password);
+
+      if (error) {
+        toast({
+          title: "Login Failed",
+          description: error.message,
+          variant: "destructive"
+        });
+        return;
+      }
+
       toast({
         title: "Welcome back!",
         description: "Successfully logged in"
       });
       
-      // For demo, navigate to farmer dashboard
-      navigate("/farmer");
+      // Navigation will happen automatically based on role
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Validation Error",
+          description: error.errors[0].message,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "An unexpected error occurred",
+          variant: "destructive"
+        });
+      }
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -93,6 +171,18 @@ const Auth = () => {
             <TabsContent value="signup">
               <form onSubmit={handleSignup} className="space-y-4">
                 <div className="space-y-2">
+                  <Label htmlFor="signup-name">Full Name</Label>
+                  <Input
+                    id="signup-name"
+                    type="text"
+                    placeholder="John Doe"
+                    value={signupData.name}
+                    onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                   <Input
                     id="signup-email"
@@ -105,7 +195,31 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
+                  <Label htmlFor="contact-number">Contact Number</Label>
+                  <Input
+                    id="contact-number"
+                    type="tel"
+                    placeholder="+91 9876543210"
+                    value={signupData.contact_number}
+                    onChange={(e) => setSignupData({ ...signupData, contact_number: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="location-state">State</Label>
+                  <Input
+                    id="location-state"
+                    type="text"
+                    placeholder="Maharashtra"
+                    value={signupData.location_state}
+                    onChange={(e) => setSignupData({ ...signupData, location_state: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="signup-password">Password (min 8 characters)</Label>
                   <Input
                     id="signup-password"
                     type="password"
