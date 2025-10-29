@@ -1,9 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
-import { Sprout, Home } from "lucide-react";
+import { Sprout, Home, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const NavigationBar = () => {
   const location = useLocation();
+  const { user, signOut } = useAuth();
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/80 backdrop-blur-md border-b border-border">
@@ -15,18 +17,31 @@ const NavigationBar = () => {
           <span className="text-xl font-bold text-foreground">AgriConnect</span>
         </Link>
 
-        {location.pathname !== "/" && (
-          <Button 
-            variant="outline" 
-            asChild
-            className="rounded-full hover:bg-accent transition-smooth"
-          >
-            <Link to="/">
-              <Home className="h-4 w-4 mr-2" />
-              Home
-            </Link>
-          </Button>
-        )}
+        <div className="flex items-center gap-3">
+          {location.pathname !== "/" && (
+            <Button 
+              variant="outline" 
+              asChild
+              className="rounded-full hover:bg-accent transition-smooth"
+            >
+              <Link to="/">
+                <Home className="h-4 w-4 mr-2" />
+                Home
+              </Link>
+            </Button>
+          )}
+          
+          {user && (
+            <Button 
+              variant="outline" 
+              onClick={signOut}
+              className="rounded-full hover:bg-accent transition-smooth"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </Button>
+          )}
+        </div>
       </div>
     </nav>
   );
