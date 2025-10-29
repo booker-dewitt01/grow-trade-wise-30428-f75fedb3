@@ -348,35 +348,22 @@ const FarmerDashboard = () => {
                     key={bid.id}
                     className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-foreground">{bid.cropName}</h3>
+                  <div className="flex items-start justify-between mb-4">
+                      <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
                       <Badge className="bg-primary/10 text-primary">New</Badge>
                     </div>
 
                     <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
                       <Avatar className="h-12 w-12 border-2 border-primary/20">
-                        <AvatarImage src={bid.bidderPhoto} />
                         <AvatarFallback className="bg-primary/10 text-primary">
-                          {bid.bidderName.split(' ').map(n => n[0]).join('')}
+                          {bid.bidder?.name?.split(' ').map(n => n[0]).join('') || 'B'}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1">
-                        <p className="font-medium text-foreground">{bid.bidderName}</p>
-                        <p className="text-sm text-muted-foreground">{bid.bidderLocation}</p>
-                        <RatingDisplay rating={bid.bidderRating} size="sm" />
+                        <p className="font-medium text-foreground">{bid.bidder?.name}</p>
+                        <p className="text-sm text-muted-foreground">{bid.bidder?.location_state}</p>
+                        <RatingDisplay rating={bid.bidder?.recommendation_rating || 5.0} size="sm" />
                       </div>
-                    </div>
-
-                    <div className="space-y-2 mb-4">
-                      <p className="text-sm text-muted-foreground">
-                        Bid Amount: <span className="font-semibold text-primary text-lg">{bid.amount}</span>
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Quantity: <span className="font-medium text-foreground">{bid.quantity}</span>
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Contact: <span className="font-medium text-foreground">{bid.bidderContact}</span>
-                      </p>
                     </div>
 
                     <div className="space-y-2 mb-4">
