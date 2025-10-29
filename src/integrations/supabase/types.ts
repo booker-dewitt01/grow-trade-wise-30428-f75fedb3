@@ -123,10 +123,12 @@ export type Database = {
           agreed_price_per_quintal: number
           bidder_cancelled: boolean | null
           bidder_id: string
+          bidder_sealed: boolean | null
           created_at: string | null
           crop_id: string | null
           farmer_cancelled: boolean | null
           farmer_id: string
+          farmer_sealed: boolean | null
           id: string
           penalty_amount: number | null
           penalty_applied_to: string | null
@@ -138,10 +140,12 @@ export type Database = {
           agreed_price_per_quintal: number
           bidder_cancelled?: boolean | null
           bidder_id: string
+          bidder_sealed?: boolean | null
           created_at?: string | null
           crop_id?: string | null
           farmer_cancelled?: boolean | null
           farmer_id: string
+          farmer_sealed?: boolean | null
           id?: string
           penalty_amount?: number | null
           penalty_applied_to?: string | null
@@ -153,10 +157,12 @@ export type Database = {
           agreed_price_per_quintal?: number
           bidder_cancelled?: boolean | null
           bidder_id?: string
+          bidder_sealed?: boolean | null
           created_at?: string | null
           crop_id?: string | null
           farmer_cancelled?: boolean | null
           farmer_id?: string
+          farmer_sealed?: boolean | null
           id?: string
           penalty_amount?: number | null
           penalty_applied_to?: string | null
@@ -217,6 +223,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          completed_deals_count: number | null
           contact_number: string
           created_at: string | null
           email: string
@@ -229,6 +236,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          completed_deals_count?: number | null
           contact_number: string
           created_at?: string | null
           email: string
@@ -241,6 +249,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          completed_deals_count?: number | null
           contact_number?: string
           created_at?: string | null
           email?: string

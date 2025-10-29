@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
-import { Plus, Edit2, Trash2, Eye, FileText, AlertTriangle, Check, X } from "lucide-react";
+import { Plus, Edit2, Trash2, Eye, FileText, AlertTriangle, Check, X, Handshake } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 import CropFormDialog from "@/components/CropFormDialog";
 import RatingDisplay from "@/components/RatingDisplay";
+import RatingDialog from "@/components/RatingDialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -25,6 +27,10 @@ const FarmerDashboard = () => {
   const [selectedCrop, setSelectedCrop] = useState<any>(null);
   const [farmerRating, setFarmerRating] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
+  const [selectedDealForRating, setSelectedDealForRating] = useState<any>(null);
 
   useEffect(() => {
     if (user) {
@@ -172,39 +178,52 @@ const FarmerDashboard = () => {
     }
   };
 
-  const handleCompleteDeal = async (dealId: string) => {
+  const handleSealDeal = async (dealId: string) => {
     try {
-      const response = await supabase.functions.invoke("complete-deal", {
+      const response = await supabase.functions.invoke("seal-deal", {
         body: { dealId },
       });
 
       if (response.error) throw response.error;
       
-      toast.success("Deal marked as completed!");
+      const bothSealed = response.data?.data?.bothSealed;
+      toast.success(bothSealed ? "Deal completed! You can now rate each other." : "Deal sealed. Waiting for other party.");
       fetchDeals();
     } catch (error: any) {
-      console.error("Error completing deal:", error);
-      toast.error(error.message || "Failed to complete deal");
+      console.error("Error sealing deal:", error);
+      toast.error(error.message || "Failed to seal deal");
     }
   };
 
-  const handleCancelDeal = async (dealId: string) => {
-    if (!confirm("Cancelling an accepted deal will result in a penalty. Continue?")) return;
+  const handleCancelDeal = async () => {
+    if (!selectedDealId) return;
 
     try {
       const response = await supabase.functions.invoke("cancel-deal", {
-        body: { dealId },
+        body: { dealId: selectedDealId },
       });
 
       if (response.error) throw response.error;
       
-      toast.success("Deal cancelled");
+      toast.success("Deal cancelled. Your rating has been adjusted.");
       fetchDeals();
       fetchCrops();
+      setCancelDialogOpen(false);
+      setSelectedDealId(null);
     } catch (error: any) {
       console.error("Error cancelling deal:", error);
       toast.error(error.message || "Failed to cancel deal");
     }
+  };
+
+  const openCancelDialog = (dealId: string) => {
+    setSelectedDealId(dealId);
+    setCancelDialogOpen(true);
+  };
+
+  const openRatingDialog = (deal: any) => {
+    setSelectedDealForRating(deal);
+    setRatingDialogOpen(true);
   };
 
   return (
@@ -456,18 +475,29 @@ const FarmerDashboard = () => {
                       <div className="flex gap-2">
                         <Button 
                           className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
-                          onClick={() => handleCompleteDeal(deal.id)}
+                          onClick={() => handleSealDeal(deal.id)}
+                          disabled={deal.farmer_sealed}
                         >
-                          Mark Complete
+                          <Handshake className="h-4 w-4 mr-1" />
+                          {deal.farmer_sealed ? "Sealed ✓" : "Seal Deal"}
                         </Button>
                         <Button 
                           variant="outline" 
                           className="flex-1 rounded-full text-destructive"
-                          onClick={() => handleCancelDeal(deal.id)}
+                          onClick={() => openCancelDialog(deal.id)}
                         >
-                          Cancel Deal
+                          Cancel
                         </Button>
                       </div>
+                    )}
+                    
+                    {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled && (
+                      <Button 
+                        className="w-full rounded-full bg-primary hover:bg-primary-dark"
+                        onClick={() => openRatingDialog(deal)}
+                      >
+                        Rate {deal.bidder?.name}
+                      </Button>
                     )}
                   </Card>
                 ))}
@@ -485,6 +515,33 @@ const FarmerDashboard = () => {
         crop={selectedCrop}
         onSuccess={fetchCrops}
       />
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this deal?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Canceling this deal will slightly lower your reliability rating. This helps maintain trust in the community.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Deal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleCancelDeal} className="bg-destructive hover:bg-destructive/90">
+              Yes, Cancel Deal
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {selectedDealForRating && (
+        <RatingDialog
+          open={ratingDialogOpen}
+          onOpenChange={setRatingDialogOpen}
+          dealId={selectedDealForRating.id}
+          otherPartyName={selectedDealForRating.bidder?.name || "User"}
+          onSuccess={fetchDeals}
+        />
+      )}
     </div>
   );
 };

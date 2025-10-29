@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, MapPin, FileText, AlertTriangle, User, X } from "lucide-react";
+import { Search, Filter, MapPin, FileText, AlertTriangle, User, X, Handshake } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
 import RatingDisplay from "@/components/RatingDisplay";
+import RatingDialog from "@/components/RatingDialog";
 import BidDialog from "@/components/BidDialog";
 import FarmerProfileDialog from "@/components/FarmerProfileDialog";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -25,13 +27,19 @@ const BidderDashboard = () => {
   const [selectedFarmer, setSelectedFarmer] = useState<any>(null);
   const [crops, setCrops] = useState<any[]>([]);
   const [myBids, setMyBids] = useState<any[]>([]);
+  const [myDeals, setMyDeals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
+  const [selectedDealForRating, setSelectedDealForRating] = useState<any>(null);
 
   useEffect(() => {
     fetchCrops();
     if (user) {
       fetchMyBids();
+      fetchMyDeals();
     }
   }, [user]);
 
@@ -81,6 +89,25 @@ const BidderDashboard = () => {
     }
   };
 
+  const fetchMyDeals = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("deals")
+        .select(`
+          *,
+          crop:crops(name),
+          farmer:profiles!deals_farmer_id_fkey(name, contact_number, location_state)
+        `)
+        .eq("bidder_id", user?.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setMyDeals(data || []);
+    } catch (error: any) {
+      console.error("Error fetching deals:", error);
+    }
+  };
+
   const handleCancelBid = async (bidId: string, bidStatus: string) => {
     if (bidStatus === "accepted") {
       if (!confirm("Cancelling an accepted bid will result in a penalty. Continue?")) return;
@@ -112,7 +139,7 @@ const BidderDashboard = () => {
 
         if (dealData) {
           const response = await supabase.functions.invoke("cancel-deal", {
-            body: { deal_id: dealData.id },
+            body: { dealId: dealData.id },
           });
 
           if (response.error) throw response.error;
@@ -121,10 +148,58 @@ const BidderDashboard = () => {
       }
 
       fetchMyBids();
+      fetchMyDeals();
     } catch (error: any) {
       console.error("Error cancelling bid:", error);
       toast.error(error.message || "Failed to cancel bid");
     }
+  };
+
+  const handleSealDeal = async (dealId: string) => {
+    try {
+      const response = await supabase.functions.invoke("seal-deal", {
+        body: { dealId },
+      });
+
+      if (response.error) throw response.error;
+      
+      const bothSealed = response.data?.data?.bothSealed;
+      toast.success(bothSealed ? "Deal completed! You can now rate each other." : "Deal sealed. Waiting for other party.");
+      fetchMyDeals();
+    } catch (error: any) {
+      console.error("Error sealing deal:", error);
+      toast.error(error.message || "Failed to seal deal");
+    }
+  };
+
+  const handleCancelDeal = async () => {
+    if (!selectedDealId) return;
+
+    try {
+      const response = await supabase.functions.invoke("cancel-deal", {
+        body: { dealId: selectedDealId },
+      });
+
+      if (response.error) throw response.error;
+      
+      toast.success("Deal cancelled. Your rating has been adjusted.");
+      fetchMyDeals();
+      setCancelDialogOpen(false);
+      setSelectedDealId(null);
+    } catch (error: any) {
+      console.error("Error cancelling deal:", error);
+      toast.error(error.message || "Failed to cancel deal");
+    }
+  };
+
+  const openCancelDialog = (dealId: string) => {
+    setSelectedDealId(dealId);
+    setCancelDialogOpen(true);
+  };
+
+  const openRatingDialog = (deal: any) => {
+    setSelectedDealForRating(deal);
+    setRatingDialogOpen(true);
   };
 
   useEffect(() => {
@@ -161,9 +236,10 @@ const BidderDashboard = () => {
         </div>
 
         <Tabs defaultValue="browse" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted rounded-full p-1">
+          <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
             <TabsTrigger value="browse" className="rounded-full">Browse Crops</TabsTrigger>
             <TabsTrigger value="mybids" className="rounded-full">My Bids</TabsTrigger>
+            <TabsTrigger value="mydeals" className="rounded-full">My Deals</TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
@@ -328,6 +404,89 @@ const BidderDashboard = () => {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="mydeals" className="space-y-4">
+            {myDeals.length === 0 ? (
+              <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
+                <p className="text-muted-foreground">
+                  Your deals will appear here once bids are accepted
+                </p>
+              </Card>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2">
+                {myDeals.map((deal) => (
+                  <Card
+                    key={deal.id}
+                    className="p-6 bg-gradient-card shadow-soft rounded-2xl border-border"
+                  >
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
+                        <p className="text-sm text-muted-foreground">with {deal.farmer?.name}</p>
+                      </div>
+                      <Badge className={
+                        deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled ? "bg-green-500/10 text-green-500" :
+                        deal.status === "expired" && (deal.farmer_cancelled || deal.bidder_cancelled) ? "bg-red-500/10 text-red-500" :
+                        "bg-primary/10 text-primary"
+                      }>
+                        {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled ? "Completed" :
+                         deal.status === "expired" ? "Cancelled" : deal.status}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-2 mb-4">
+                      <p className="text-sm text-muted-foreground">
+                        Quantity: <span className="font-medium text-foreground">{deal.quantity_quintal} quintal</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Price: <span className="font-semibold text-primary">₹{deal.agreed_price_per_quintal}/quintal</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Total: <span className="font-semibold text-primary">₹{(deal.agreed_price_per_quintal * deal.quantity_quintal).toFixed(2)}</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Contact: <span className="font-medium text-foreground">{deal.farmer?.contact_number}</span>
+                      </p>
+                      {deal.penalty_amount > 0 && (
+                        <p className="text-sm text-destructive">
+                          Penalty: ₹{deal.penalty_amount} ({deal.penalty_applied_to})
+                        </p>
+                      )}
+                    </div>
+
+                    {deal.status === "pending" && (
+                      <div className="flex gap-2">
+                        <Button 
+                          className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
+                          onClick={() => handleSealDeal(deal.id)}
+                          disabled={deal.bidder_sealed}
+                        >
+                          <Handshake className="h-4 w-4 mr-1" />
+                          {deal.bidder_sealed ? "Sealed ✓" : "Seal Deal"}
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          className="flex-1 rounded-full text-destructive"
+                          onClick={() => openCancelDialog(deal.id)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled && (
+                      <Button 
+                        className="w-full rounded-full bg-primary hover:bg-primary-dark"
+                        onClick={() => openRatingDialog(deal)}
+                      >
+                        Rate {deal.farmer?.name}
+                      </Button>
+                    )}
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -350,6 +509,33 @@ const BidderDashboard = () => {
           open={farmerProfileOpen}
           onOpenChange={setFarmerProfileOpen}
           farmer={selectedFarmer}
+        />
+      )}
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this deal?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Canceling this deal will slightly lower your reliability rating. This helps maintain trust in the community.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep Deal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleCancelDeal} className="bg-destructive hover:bg-destructive/90">
+              Yes, Cancel Deal
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {selectedDealForRating && (
+        <RatingDialog
+          open={ratingDialogOpen}
+          onOpenChange={setRatingDialogOpen}
+          dealId={selectedDealForRating.id}
+          otherPartyName={selectedDealForRating.farmer?.name || "User"}
+          onSuccess={fetchMyDeals}
         />
       )}
     </div>

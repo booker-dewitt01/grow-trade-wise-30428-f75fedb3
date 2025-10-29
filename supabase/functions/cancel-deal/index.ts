@@ -101,30 +101,34 @@ Deno.serve(async (req) => {
 
       console.log(`Applying penalty of ₹${penaltyAmount} to ${penaltyAppliedTo}`)
 
-      // Update user's penalty score and recommendation rating
+      // Apply penalty to user's rating using the formula: new_rating = old_rating * (n - 1) / n
       const { data: profile } = await supabase
         .from('profiles')
-        .select('penalty_score, recommendation_rating')
+        .select('penalty_score, recommendation_rating, completed_deals_count')
         .eq('id', user.id)
         .single()
 
       if (profile) {
+        const oldRating = profile.recommendation_rating || 4.0
+        const n = profile.completed_deals_count || 1
+        const newRating = oldRating * ((n - 1) / n)
+        
         await supabase
           .from('profiles')
           .update({
             penalty_score: profile.penalty_score + PENALTY_SCORE_INCREMENT,
-            recommendation_rating: Math.max(0, profile.recommendation_rating - PENALTY_RATING_DEDUCTION),
+            recommendation_rating: newRating,
             updated_at: new Date().toISOString()
           })
           .eq('id', user.id)
       }
     }
 
-    // Update deal status
+    // Mark deal as expired (cancelled) with penalty
     const { error: updateError } = await supabase
       .from('deals')
       .update({
-        status: 'cancelled',
+        status: 'expired',
         penalty_amount: penaltyAmount,
         penalty_applied_to: penaltyAppliedTo,
         farmer_cancelled: isFarmer,
@@ -177,7 +181,7 @@ Deno.serve(async (req) => {
         success: true,
         data: {
           dealId,
-          status: 'cancelled',
+          status: 'expired',
           penaltyAmount,
           penaltyAppliedTo,
           message: penaltyAmount > 0 
