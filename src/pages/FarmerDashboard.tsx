@@ -492,7 +492,7 @@ const FarmerDashboard = () => {
                       )}
                     </div>
 
-                    {deal.status === "pending" && !deal.farmer_sealed && !deal.bidder_sealed && (
+                    {deal.status === "pending" && !deal.farmer_sealed && (
                       <div className="flex gap-2">
                         <Button 
                           className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
