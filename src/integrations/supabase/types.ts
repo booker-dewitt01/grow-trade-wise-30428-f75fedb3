@@ -232,6 +232,7 @@ export type Database = {
           completed_deals_count: number | null
           contact_number: string
           created_at: string | null
+          date_of_birth: string | null
           email: string
           id: string
           location_state: string
@@ -245,6 +246,7 @@ export type Database = {
           completed_deals_count?: number | null
           contact_number: string
           created_at?: string | null
+          date_of_birth?: string | null
           email: string
           id: string
           location_state: string
@@ -258,6 +260,7 @@ export type Database = {
           completed_deals_count?: number | null
           contact_number?: string
           created_at?: string | null
+          date_of_birth?: string | null
           email?: string
           id?: string
           location_state?: string

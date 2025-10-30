@@ -21,6 +21,7 @@ const Profile = () => {
     email: "",
     contact_number: "",
     location_state: "",
+    date_of_birth: "",
   });
 
   useEffect(() => {
@@ -44,6 +45,7 @@ const Profile = () => {
         email: data.email || "",
         contact_number: data.contact_number || "",
         location_state: data.location_state || "",
+        date_of_birth: data.date_of_birth || "",
       });
     } catch (error: any) {
       console.error("Error fetching profile:", error);
@@ -61,6 +63,7 @@ const Profile = () => {
           name: editedProfile.name,
           contact_number: editedProfile.contact_number,
           location_state: editedProfile.location_state,
+          date_of_birth: editedProfile.date_of_birth,
         })
         .eq("id", user?.id);
 
@@ -81,6 +84,7 @@ const Profile = () => {
       email: profile.email || "",
       contact_number: profile.contact_number || "",
       location_state: profile.location_state || "",
+      date_of_birth: profile.date_of_birth || "",
     });
     setIsEditing(false);
   };
@@ -170,6 +174,18 @@ const Profile = () => {
                     />
                   </div>
 
+                  <div className="space-y-2">
+                    <Label htmlFor="dob">Date of Birth</Label>
+                    <Input
+                      id="dob"
+                      type="date"
+                      value={editedProfile.date_of_birth}
+                      onChange={(e) => setEditedProfile({ ...editedProfile, date_of_birth: e.target.value })}
+                      className="rounded-full"
+                      max={new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+
                   <div className="flex gap-3 pt-4">
                     <Button
                       className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
@@ -220,6 +236,22 @@ const Profile = () => {
                       <div>
                         <p className="text-sm text-muted-foreground">Location</p>
                         <p className="font-medium text-foreground">{profile?.location_state}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
+                      <User className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">Date of Birth</p>
+                        <p className="font-medium text-foreground">
+                          {profile?.date_of_birth 
+                            ? new Date(profile.date_of_birth).toLocaleDateString('en-IN', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                              })
+                            : 'Not provided'}
+                        </p>
                       </div>
                     </div>
                   </div>

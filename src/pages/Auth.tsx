@@ -17,6 +17,7 @@ const signupSchema = z.object({
   confirmPassword: z.string(),
   contact_number: z.string().min(10, "Contact number must be at least 10 digits"),
   location_state: z.string().min(2, "Please select a state"),
+  date_of_birth: z.string().min(1, "Date of birth is required"),
   userType: z.enum(["farmer", "bidder"])
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
@@ -41,6 +42,7 @@ const Auth = () => {
     confirmPassword: "",
     contact_number: "",
     location_state: "Maharashtra",
+    date_of_birth: "",
     userType: "farmer" as "farmer" | "bidder"
   });
 
@@ -71,13 +73,20 @@ const Auth = () => {
         password: validatedData.password,
         contact_number: validatedData.contact_number,
         location_state: validatedData.location_state,
+        date_of_birth: validatedData.date_of_birth,
         role: validatedData.userType
       });
 
       if (error) {
+        // Check if it's a duplicate email error
+        const isDuplicateEmail = error.message.includes("already registered") || 
+                                 error.message.includes("User already registered");
+        
         toast({
           title: "Signup Failed",
-          description: error.message,
+          description: isDuplicateEmail 
+            ? "This email is already registered. Please log in instead."
+            : error.message,
           variant: "destructive"
         });
         return;
@@ -215,6 +224,18 @@ const Auth = () => {
                     value={signupData.location_state}
                     onChange={(e) => setSignupData({ ...signupData, location_state: e.target.value })}
                     required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="date-of-birth">Date of Birth</Label>
+                  <Input
+                    id="date-of-birth"
+                    type="date"
+                    value={signupData.date_of_birth}
+                    onChange={(e) => setSignupData({ ...signupData, date_of_birth: e.target.value })}
+                    required
+                    max={new Date().toISOString().split('T')[0]}
                   />
                 </div>
 

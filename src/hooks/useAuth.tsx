@@ -19,6 +19,7 @@ interface SignUpData {
   password: string;
   contact_number: string;
   location_state: string;
+  date_of_birth: string;
   role: 'farmer' | 'bidder';
 }
 
@@ -88,6 +89,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             name: signUpData.name,
             contact_number: signUpData.contact_number,
             location_state: signUpData.location_state,
+            date_of_birth: signUpData.date_of_birth,
             role: signUpData.role
           }
         }
