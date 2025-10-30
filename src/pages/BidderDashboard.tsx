@@ -81,6 +81,7 @@ const BidderDashboard = () => {
           crop:crops(name, farmer_id, farmer:profiles!crops_farmer_id_fkey(name, contact_number))
         `)
         .eq("bidder_id", user?.id)
+        .neq("status", "accepted")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -403,17 +404,6 @@ const BidderDashboard = () => {
                         Contact: <span className="font-medium text-foreground">{bid.crop?.farmer?.contact_number}</span>
                       </p>
                     </div>
-
-                    {(bid.status === "placed" || bid.status === "accepted") && (
-                      <Button 
-                        variant="outline" 
-                        className="w-full rounded-full text-destructive"
-                        onClick={() => handleCancelBid(bid.id, bid.status)}
-                      >
-                        <X className="h-4 w-4 mr-1" />
-                        Cancel Bid
-                      </Button>
-                    )}
                   </Card>
                 ))}
               </div>
