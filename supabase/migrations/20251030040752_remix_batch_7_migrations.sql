@@ -1,3 +1,5 @@
+
+-- Migration: 20251029120626
 -- Create enum for user roles
 CREATE TYPE public.app_role AS ENUM ('farmer', 'bidder', 'admin');
 
@@ -303,3 +305,108 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
+
+-- Migration: 20251029120718
+-- Fix security warning: Set search_path for update_updated_at_column function
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+-- Migration: 20251029123346
+-- Update handle_new_user to also insert user role
+-- This function creates a profile AND assigns the role when a user signs up
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Insert profile
+  INSERT INTO public.profiles (id, name, email, contact_number, location_state)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'name', 'User'),
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'contact_number', ''),
+    COALESCE(NEW.raw_user_meta_data->>'location_state', 'Maharashtra')
+  );
+  
+  -- Insert user role (from metadata)
+  IF NEW.raw_user_meta_data->>'role' IS NOT NULL THEN
+    INSERT INTO public.user_roles (user_id, role)
+    VALUES (
+      NEW.id,
+      (NEW.raw_user_meta_data->>'role')::app_role
+    );
+  END IF;
+  
+  RETURN NEW;
+END;
+$$;
+
+-- Migration: 20251029160649
+-- Add sealing tracking to deals table
+ALTER TABLE deals 
+ADD COLUMN farmer_sealed boolean DEFAULT false,
+ADD COLUMN bidder_sealed boolean DEFAULT false;
+
+-- Add deals count to profiles for rating calculation
+ALTER TABLE profiles 
+ADD COLUMN completed_deals_count integer DEFAULT 1;
+
+-- Update existing profiles to have default values
+UPDATE profiles 
+SET recommendation_rating = 4.0 
+WHERE recommendation_rating IS NULL;
+
+UPDATE profiles 
+SET completed_deals_count = 1 
+WHERE completed_deals_count IS NULL;
+
+-- Migration: 20251029163522
+-- Fix stock constraint to allow 0 stock
+ALTER TABLE public.crops DROP CONSTRAINT IF EXISTS crops_stock_quintal_check;
+ALTER TABLE public.crops ADD CONSTRAINT crops_stock_quintal_check CHECK (stock_quintal >= 0);
+
+-- Add missing deal fields for cancellation tracking
+ALTER TABLE public.deals ADD COLUMN IF NOT EXISTS farmer_cancelled BOOLEAN DEFAULT false;
+ALTER TABLE public.deals ADD COLUMN IF NOT EXISTS bidder_cancelled BOOLEAN DEFAULT false;
+ALTER TABLE public.deals ADD COLUMN IF NOT EXISTS penalty_applied_to TEXT;
+
+-- Update profiles table to ensure rating and deals count fields exist with correct defaults
+ALTER TABLE public.profiles 
+  ALTER COLUMN recommendation_rating SET DEFAULT 4.0,
+  ALTER COLUMN completed_deals_count SET DEFAULT 1,
+  ALTER COLUMN penalty_score SET DEFAULT 0;
+
+-- Update existing profiles to have default values if null
+UPDATE public.profiles 
+SET recommendation_rating = 4.0 
+WHERE recommendation_rating IS NULL;
+
+UPDATE public.profiles 
+SET completed_deals_count = 1 
+WHERE completed_deals_count IS NULL;
+
+UPDATE public.profiles 
+SET penalty_score = 0 
+WHERE penalty_score IS NULL;
+
+-- Migration: 20251029165543
+-- Add 'expired' to deal_status enum
+ALTER TYPE deal_status ADD VALUE IF NOT EXISTS 'expired';
+
+-- Migration: 20251029171814
+-- Add rating tracking fields to deals table
+ALTER TABLE deals 
+ADD COLUMN IF NOT EXISTS farmer_rated BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS bidder_rated BOOLEAN DEFAULT false;
