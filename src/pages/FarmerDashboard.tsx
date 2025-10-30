@@ -495,15 +495,14 @@ const FarmerDashboard = () => {
                       )}
                     </div>
 
-                    {deal.status === "pending" && (
+                    {deal.status === "pending" && !deal.farmer_sealed && !deal.bidder_sealed && (
                       <div className="flex gap-2">
                         <Button 
                           className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
                           onClick={() => handleSealDeal(deal.id)}
-                          disabled={deal.farmer_sealed}
                         >
                           <Handshake className="h-4 w-4 mr-1" />
-                          {deal.farmer_sealed ? "Sealed ✓" : "Seal Deal"}
+                          Seal Deal
                         </Button>
                         <Button 
                           variant="outline" 
@@ -512,6 +511,12 @@ const FarmerDashboard = () => {
                         >
                           Cancel
                         </Button>
+                      </div>
+                    )}
+                    
+                    {deal.status === "pending" && deal.farmer_sealed && !deal.bidder_sealed && (
+                      <div className="text-center py-3 px-4 bg-primary/5 rounded-lg">
+                        <p className="text-sm text-muted-foreground">✓ You sealed this deal. Waiting for bidder to seal.</p>
                       </div>
                     )}
                     
