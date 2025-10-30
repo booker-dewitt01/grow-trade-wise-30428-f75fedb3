@@ -1,4 +1,6 @@
 
+-- Migration: 20251030040753
+
 -- Migration: 20251029120626
 -- Create enum for user roles
 CREATE TYPE public.app_role AS ENUM ('farmer', 'bidder', 'admin');
@@ -410,3 +412,8 @@ ALTER TYPE deal_status ADD VALUE IF NOT EXISTS 'expired';
 ALTER TABLE deals 
 ADD COLUMN IF NOT EXISTS farmer_rated BOOLEAN DEFAULT false,
 ADD COLUMN IF NOT EXISTS bidder_rated BOOLEAN DEFAULT false;
+
+
+-- Migration: 20251030042655
+-- Force types regeneration
+SELECT 1;
