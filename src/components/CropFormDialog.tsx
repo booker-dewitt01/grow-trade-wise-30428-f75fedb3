@@ -20,16 +20,53 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
+const STATES = [
+  "Andhra Pradesh",
+  "Assam",
+  "Bihar",
+  "Gujarat",
+  "Haryana",
+  "Maharashtra",
+  "Punjab",
+  "Rajasthan",
+  "Tamil Nadu",
+  "Uttar Pradesh",
+  "West Bengal",
+] as const;
+
+const CROPS = [
+  "Arhar (Tur Dal)",
+  "Bajra",
+  "Barje",
+  "Barley",
+  "Chillies",
+  "Coconut",
+  "Cotton",
+  "Groundnut",
+  "Jowar",
+  "Jower",
+  "Maize",
+  "Onion",
+  "Potato",
+  "Ragi",
+  "Rice",
+  "Soyabean",
+  "Tomato",
+  "Turmeric",
+  "Wheat",
+] as const;
+
 const cropFormSchema = z.object({
-  name: z.string().min(2, "Crop name must be at least 2 characters"),
+  name: z.enum(CROPS, { required_error: "Please select a crop" }),
   stock_quintal: z.coerce.number().min(0.5, "Minimum stock is 0.5 quintal (50 kg)"),
   expected_price_per_quintal: z.coerce.number().min(1, "Price must be greater than 0"),
   min_sale_quantity_quintal: z.coerce.number().min(0.4, "Minimum is 0.4 quintal (40 kg)").optional(),
-  location_state: z.string().min(2, "Location is required"),
+  location_state: z.enum(STATES, { required_error: "Please select a state" }),
   quality_grade: z.string().optional(),
   quality_notes: z.string().optional(),
 });
@@ -50,11 +87,11 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
   const form = useForm<CropFormValues>({
     resolver: zodResolver(cropFormSchema),
     defaultValues: {
-      name: "",
+      name: undefined,
       stock_quintal: 0.5,
       expected_price_per_quintal: 0,
       min_sale_quantity_quintal: 0.4,
-      location_state: "",
+      location_state: undefined,
       quality_grade: "",
       quality_notes: "",
     },
@@ -73,11 +110,11 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
       });
     } else {
       form.reset({
-        name: "",
+        name: undefined,
         stock_quintal: 0.5,
         expected_price_per_quintal: 0,
         min_sale_quantity_quintal: 0.4,
-        location_state: "",
+        location_state: undefined,
         quality_grade: "",
         quality_notes: "",
       });
@@ -152,10 +189,21 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crop</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Organic Wheat, Basmati Rice" {...field} />
-                  </FormControl>
+                  <FormLabel>Crop *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a crop" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="max-h-[300px] bg-background">
+                      {CROPS.map((crop) => (
+                        <SelectItem key={crop} value={crop}>
+                          {crop}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -210,10 +258,21 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="location_state"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Location (State)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Punjab, Maharashtra" {...field} />
-                  </FormControl>
+                  <FormLabel>State *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a state" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="max-h-[300px] bg-background">
+                      {STATES.map((state) => (
+                        <SelectItem key={state} value={state}>
+                          {state}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
