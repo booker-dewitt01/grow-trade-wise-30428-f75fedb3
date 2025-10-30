@@ -306,9 +306,6 @@ const FarmerDashboard = () => {
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Type: <span className="font-medium text-foreground">{crop.type}</span>
-                      </p>
-                      <p className="text-sm text-muted-foreground">
                         Stock: <span className="font-medium text-foreground">{crop.stock_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">

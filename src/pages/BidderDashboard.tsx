@@ -301,10 +301,7 @@ const BidderDashboard = () => {
                     className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
                   >
                     <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
-                        <p className="text-sm text-muted-foreground">{crop.type}</p>
-                      </div>
+                      <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
                       <Badge className="bg-primary text-primary-foreground">
                         {crop.quality_details?.grade || "Standard"}
                       </Badge>
