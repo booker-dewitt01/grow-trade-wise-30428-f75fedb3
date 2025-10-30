@@ -34,12 +34,14 @@ const BidderDashboard = () => {
   const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [selectedDealForRating, setSelectedDealForRating] = useState<any>(null);
+  const [bidderRating, setBidderRating] = useState(0);
 
   useEffect(() => {
     fetchCrops();
     if (user) {
       fetchMyBids();
       fetchMyDeals();
+      fetchBidderRating();
     }
   }, [user]);
 
@@ -105,6 +107,21 @@ const BidderDashboard = () => {
       setMyDeals(data || []);
     } catch (error: any) {
       console.error("Error fetching deals:", error);
+    }
+  };
+
+  const fetchBidderRating = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("recommendation_rating")
+        .eq("id", user?.id)
+        .single();
+
+      if (error) throw error;
+      setBidderRating(data?.recommendation_rating || 4.0);
+    } catch (error: any) {
+      console.error("Error fetching rating:", error);
     }
   };
 
@@ -221,7 +238,8 @@ const BidderDashboard = () => {
               <h1 className="text-4xl font-bold text-foreground mb-2">Bidder Dashboard</h1>
               <p className="text-muted-foreground">Browse crops and place smart bids</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
+              <RatingDisplay rating={bidderRating} size="lg" />
               <CropPricePredictorDialog />
               <Button 
                 variant="outline" 
@@ -474,15 +492,14 @@ const BidderDashboard = () => {
                       )}
                     </div>
 
-                    {deal.status === "pending" && (
+                    {deal.status === "pending" && !deal.bidder_sealed && (
                       <div className="flex gap-2">
                         <Button 
                           className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
                           onClick={() => handleSealDeal(deal.id)}
-                          disabled={deal.bidder_sealed}
                         >
                           <Handshake className="h-4 w-4 mr-1" />
-                          {deal.bidder_sealed ? "Sealed ✓" : "Seal Deal"}
+                          Seal Deal
                         </Button>
                         <Button 
                           variant="outline" 
@@ -491,6 +508,12 @@ const BidderDashboard = () => {
                         >
                           Cancel
                         </Button>
+                      </div>
+                    )}
+                    
+                    {deal.status === "pending" && deal.bidder_sealed && !deal.farmer_sealed && (
+                      <div className="text-center py-3 px-4 bg-primary/5 rounded-lg">
+                        <p className="text-sm text-muted-foreground">✓ You sealed this deal. Waiting for farmer to seal.</p>
                       </div>
                     )}
                     
