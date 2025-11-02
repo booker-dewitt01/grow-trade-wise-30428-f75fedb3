@@ -11,10 +11,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
+import { translateText } from "@/utils/translate";
+
 
 const Profile = () => {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [profile, setProfile] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -25,6 +27,8 @@ const Profile = () => {
     location_state: "",
     date_of_birth: "",
   });
+  const [displayName, setDisplayName] = useState<string>("");
+  const [displayState, setDisplayState] = useState<string>("");
 
   useEffect(() => {
     if (user) {
@@ -56,6 +60,45 @@ const Profile = () => {
       setLoading(false);
     }
   };
+
+  // Compute display name and state based on selected language
+  useEffect(() => {
+    const computeLocalization = async () => {
+      if (!profile) return;
+
+      // Name translation
+      if (language === 'hi' && profile.name) {
+        const translated = await translateText(profile.name, 'en', 'hi');
+        setDisplayName(translated);
+      } else {
+        setDisplayName(profile.name || '');
+      }
+
+      // State localization
+      const state = profile.location_state;
+      if (!state) {
+        setDisplayState('');
+        return;
+      }
+
+      if (language === 'en') {
+        setDisplayState(state);
+        return;
+      }
+
+      const key = `state.${state}`;
+      const localized = t(key);
+      if (!localized || localized === key || localized.includes('state.')) {
+        // Fallback to API translation and cache it
+        const translatedState = await translateText(state, 'en', 'hi');
+        setDisplayState(translatedState);
+      } else {
+        setDisplayState(localized);
+      }
+    };
+
+    computeLocalization();
+  }, [language, profile, t]);
 
   const handleSave = async () => {
     try {
@@ -123,7 +166,7 @@ const Profile = () => {
               
               <div className="text-center mb-4">
                 <h2 className="text-2xl font-semibold text-foreground mb-2">
-                  {profile?.name}
+                  {displayName || profile?.name}
                 </h2>
                 <RatingDisplay rating={profile?.recommendation_rating || 4.0} size="lg" />
                 <p className="text-sm text-muted-foreground mt-2">
@@ -213,7 +256,7 @@ const Profile = () => {
                       <User className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">{t('profile.name')}</p>
-                        <p className="font-medium text-foreground">{profile?.name}</p>
+                        <p className="font-medium text-foreground">{displayName || profile?.name}</p>
                       </div>
                     </div>
 
@@ -237,9 +280,7 @@ const Profile = () => {
                       <MapPin className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">{t('profile.location')}</p>
-                        <p className="font-medium text-foreground">
-                          {profile?.location_state ? t(`state.${profile.location_state}`) : ''}
-                        </p>
+                        <p className="font-medium text-foreground">{displayState}</p>
                       </div>
                     </div>
 

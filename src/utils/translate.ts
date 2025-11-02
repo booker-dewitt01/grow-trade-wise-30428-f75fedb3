@@ -26,7 +26,7 @@ export async function translateText(
       return text; // Return original text on error
     }
 
-    return data.translation;
+    return (data?.translatedText as string) ?? text;
   } catch (error) {
     console.error('Translation failed:', error);
     return text; // Return original text on error

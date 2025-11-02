@@ -22,6 +22,7 @@ const translations = {
     'state.Tamil Nadu': 'Tamil Nadu',
     'state.Uttar Pradesh': 'Uttar Pradesh',
     'state.West Bengal': 'West Bengal',
+    'state.Delhi': 'Delhi',
     
     // Crops
     'crop.Arhar (Tur Dal)': 'Arhar (Tur Dal)',
@@ -430,6 +431,7 @@ const translations = {
     'state.Tamil Nadu': 'तमिलनाडु',
     'state.Uttar Pradesh': 'उत्तर प्रदेश',
     'state.West Bengal': 'पश्चिम बंगाल',
+    'state.Delhi': 'दिल्ली',
     
     // Crops
     'crop.Arhar (Tur Dal)': 'अरहर (तूर दाल)',
