@@ -53,25 +53,43 @@ Deno.serve(async (req) => {
       );
     }
 
-    console.log('Cache miss. Calling LibreTranslate API...');
+    console.log('Cache miss. Calling Gemini API via Lovable AI...');
 
-    // Call LibreTranslate API
-    const translateResponse = await fetch('https://libretranslate.com/translate', {
+    // Get LOVABLE_API_KEY
+    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
+    if (!lovableApiKey) {
+      console.error('LOVABLE_API_KEY not configured');
+      return new Response(
+        JSON.stringify({ error: 'Translation service not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Call Lovable AI Gateway with Gemini for translation
+    const translateResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
+        'Authorization': `Bearer ${lovableApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        q: text,
-        source: sourceLang,
-        target: targetLang,
-        format: 'text'
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          { 
+            role: 'system', 
+            content: 'You are a translation assistant. Translate the given text accurately. Return ONLY the translated text without any explanations or additional text.' 
+          },
+          { 
+            role: 'user', 
+            content: `Translate the following text from ${sourceLang} to ${targetLang}:\n\n${text}` 
+          }
+        ],
       }),
     });
 
     if (!translateResponse.ok) {
       const errorText = await translateResponse.text();
-      console.error('LibreTranslate API error:', errorText);
+      console.error('Gemini API error:', errorText);
       return new Response(
         JSON.stringify({ error: 'Translation API error', details: errorText }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -79,7 +97,7 @@ Deno.serve(async (req) => {
     }
 
     const translationData = await translateResponse.json();
-    const translatedText = translationData.translatedText;
+    const translatedText = translationData.choices?.[0]?.message?.content?.trim() || text;
 
     console.log('Translation successful:', translatedText);
 
