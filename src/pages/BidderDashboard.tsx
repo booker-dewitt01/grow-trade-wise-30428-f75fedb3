@@ -131,7 +131,7 @@ const BidderDashboard = () => {
 
   const handleCancelBid = async (bidId: string, bidStatus: string) => {
     if (bidStatus === "accepted") {
-      if (!confirm("Cancelling an accepted bid will result in a penalty. Continue?")) return;
+      if (!confirm(t('dashboard.cancelAcceptedBidWarning'))) return;
     }
 
     try {

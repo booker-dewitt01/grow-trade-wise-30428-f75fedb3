@@ -24,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const STATES = [
   "Andhra Pradesh",
@@ -82,6 +83,7 @@ interface CropFormDialogProps {
 
 const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogProps) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const isEdit = !!crop;
 
   const form = useForm<CropFormValues>({
@@ -123,7 +125,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
 
   const onSubmit = async (values: CropFormValues) => {
     if (!user) {
-      toast.error("You must be logged in");
+      toast.error(t('toast.mustBeLoggedIn'));
       return;
     }
 
@@ -151,14 +153,14 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
           .eq("id", crop.id);
 
         if (error) throw error;
-        toast.success("Crop updated successfully!");
+        toast.success(t('toast.cropUpdated'));
       } else {
         const { error } = await supabase
           .from("crops")
           .insert([cropData]);
 
         if (error) throw error;
-        toast.success("Crop listed successfully!");
+        toast.success(t('toast.cropListed'));
       }
 
       onSuccess();
@@ -166,7 +168,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
       form.reset();
     } catch (error: any) {
       console.error("Error saving crop:", error);
-      toast.error(error.message || "Failed to save crop");
+      toast.error(error.message || t('toast.failedToSave'));
     }
   };
 
@@ -175,10 +177,10 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
       <DialogContent className="sm:max-w-2xl bg-gradient-card rounded-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl">
-            {isEdit ? "Edit Crop" : "Add New Crop"}
+            {isEdit ? t('cropForm.editCrop') : t('cropForm.addNewCrop')}
           </DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update your crop listing details" : "List a new crop for bidding"}
+            {isEdit ? t('cropForm.updateDetails') : t('cropForm.listNewCrop')}
           </DialogDescription>
         </DialogHeader>
 
@@ -189,11 +191,11 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Crop *</FormLabel>
+                  <FormLabel>{t('cropForm.crop')} *</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a crop" />
+                        <SelectValue placeholder={t('cropForm.selectCrop')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="max-h-[300px] bg-background">
@@ -215,7 +217,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                 name="stock_quintal"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Stock (Quintal)</FormLabel>
+                    <FormLabel>{t('cropForm.stock')}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.1" min="0.5" placeholder="Min 0.5" {...field} />
                     </FormControl>
@@ -229,7 +231,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                 name="expected_price_per_quintal"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Expected Price (₹/Quintal)</FormLabel>
+                    <FormLabel>{t('cropForm.expectedPrice')}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.01" min="1" placeholder="2500" {...field} />
                     </FormControl>
@@ -244,7 +246,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="min_sale_quantity_quintal"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Minimum Sale Quantity (Quintal)</FormLabel>
+                  <FormLabel>{t('cropForm.minSaleQty')}</FormLabel>
                   <FormControl>
                     <Input type="number" step="0.1" min="0.4" placeholder="0.4" {...field} />
                   </FormControl>
@@ -258,11 +260,11 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="location_state"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>State *</FormLabel>
+                  <FormLabel>{t('cropForm.state')} *</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a state" />
+                        <SelectValue placeholder={t('cropForm.selectState')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="max-h-[300px] bg-background">
@@ -283,9 +285,9 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="quality_grade"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quality Grade (Optional)</FormLabel>
+                  <FormLabel>{t('cropForm.qualityGrade')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Grade A, Premium" {...field} />
+                    <Input placeholder={t('cropForm.qualityGradePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -297,10 +299,10 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
               name="quality_notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quality Notes (Optional)</FormLabel>
+                  <FormLabel>{t('cropForm.qualityNotes')}</FormLabel>
                   <FormControl>
                     <Textarea 
-                      placeholder="Additional quality details..." 
+                      placeholder={t('cropForm.qualityNotesPlaceholder')} 
                       className="resize-none" 
                       rows={3}
                       {...field} 
@@ -318,14 +320,14 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                 onClick={() => onOpenChange(false)}
                 className="flex-1 rounded-full"
               >
-                Cancel
+                {t('farmer.cancel')}
               </Button>
               <Button
                 type="submit"
                 className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? "Saving..." : isEdit ? "Update Crop" : "Add Crop"}
+                {form.formState.isSubmitting ? t('cropForm.saving') : isEdit ? t('cropForm.updateCrop') : t('cropForm.addCrop')}
               </Button>
             </div>
           </form>

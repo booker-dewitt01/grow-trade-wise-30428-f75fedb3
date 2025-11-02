@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Message = {
   role: "user" | "assistant";
@@ -11,12 +12,13 @@ type Message = {
 };
 
 const ChatbotWidget = () => {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "🙏 Namaste! I'm KisaanSaathi, your farming companion. I can help you with pricing advice, crop suggestions, and guide you through the platform. How may I assist you today?"
+      content: t('chatbot.initialMessage')
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -60,13 +62,13 @@ const ChatbotWidget = () => {
     } catch (error) {
       console.error("Chat error:", error);
       toast({
-        title: "Error",
-        description: "Failed to get response. Please try again.",
+        title: t('toast.error'),
+        description: t('toast.chatError'),
         variant: "destructive"
       });
       setMessages(prev => [...prev, { 
         role: "assistant", 
-        content: "Sorry, I'm having trouble responding right now. Please try again." 
+        content: t('toast.chatErrorDesc')
       }]);
     } finally {
       setIsLoading(false);
@@ -89,8 +91,8 @@ const ChatbotWidget = () => {
         <Card className="fixed bottom-6 right-6 w-80 h-96 shadow-hover flex flex-col animate-scale-in z-50">
           <div className="flex items-center justify-between p-4 border-b bg-gradient-hero text-primary-foreground rounded-t-lg">
             <div>
-              <h3 className="font-semibold">🌾 KisaanSaathi</h3>
-              <p className="text-xs opacity-90">Your farming companion</p>
+              <h3 className="font-semibold">{t('chatbot.title')}</h3>
+              <p className="text-xs opacity-90">{t('chatbot.subtitle')}</p>
             </div>
             <Button
               variant="ghost"
@@ -119,7 +121,7 @@ const ChatbotWidget = () => {
               {isLoading && (
                 <div className="bg-accent p-3 rounded-lg rounded-tl-none flex items-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <p className="text-sm">Thinking...</p>
+                  <p className="text-sm">{t('chatbot.thinking')}</p>
                 </div>
               )}
               <div ref={messagesEndRef} />
@@ -129,7 +131,7 @@ const ChatbotWidget = () => {
           <div className="p-4 border-t">
             <div className="flex gap-2">
               <Input
-                placeholder="Type your message..."
+                placeholder={t('chatbot.placeholder')}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyPress={(e) => {

@@ -85,9 +85,9 @@ const Auth = () => {
                                  error.message.includes("User already registered");
         
         toast({
-          title: "Signup Failed",
+          title: t('toast.signupFailed'),
           description: isDuplicateEmail 
-            ? "This email is already registered. Please log in instead."
+            ? t('toast.duplicateEmail')
             : error.message,
           variant: "destructive"
         });
@@ -95,20 +95,20 @@ const Auth = () => {
       }
 
       toast({
-        title: "Account created!",
-        description: "Welcome to AgriConnect"
+        title: t('toast.accountCreated'),
+        description: t('toast.welcomeAgriConnect')
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
         toast({
-          title: "Validation Error",
+          title: t('toast.validationError'),
           description: error.errors[0].message,
           variant: "destructive"
         });
       } else {
         toast({
-          title: "Error",
-          description: "An unexpected error occurred",
+          title: t('toast.error'),
+          description: t('toast.unexpectedError'),
           variant: "destructive"
         });
       }
@@ -130,7 +130,7 @@ const Auth = () => {
 
       if (error) {
         toast({
-          title: "Login Failed",
+          title: t('toast.loginFailed'),
           description: error.message,
           variant: "destructive"
         });
@@ -138,22 +138,22 @@ const Auth = () => {
       }
 
       toast({
-        title: "Welcome back!",
-        description: "Successfully logged in"
+        title: t('toast.welcomeBack'),
+        description: t('toast.successLogin')
       });
       
       // Navigation will happen automatically based on role
     } catch (error) {
       if (error instanceof z.ZodError) {
         toast({
-          title: "Validation Error",
+          title: t('toast.validationError'),
           description: error.errors[0].message,
           variant: "destructive"
         });
       } else {
         toast({
-          title: "Error",
-          description: "An unexpected error occurred",
+          title: t('toast.error'),
+          description: t('toast.unexpectedError'),
           variant: "destructive"
         });
       }

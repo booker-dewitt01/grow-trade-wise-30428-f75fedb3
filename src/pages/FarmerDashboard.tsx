@@ -134,7 +134,7 @@ const FarmerDashboard = () => {
   };
 
   const handleDeleteCrop = async (cropId: string) => {
-    if (!confirm("Are you sure you want to delete this crop?")) return;
+    if (!confirm(t('dashboard.confirmDeleteCrop'))) return;
 
     try {
       const { error } = await supabase
@@ -147,7 +147,7 @@ const FarmerDashboard = () => {
       fetchCrops();
     } catch (error: any) {
       console.error("Error deleting crop:", error);
-      toast.error("Failed to delete crop");
+      toast.error(error.message || t('toast.error'));
     }
   };
 
@@ -357,14 +357,14 @@ const FarmerDashboard = () => {
             <div className="flex items-center gap-3 mb-6 p-4 bg-primary/5 rounded-2xl border border-primary/20">
               <AlertTriangle className="h-5 w-5 text-primary" />
               <p className="text-sm text-muted-foreground">
-                Cancelling an accepted bid will result in a penalty that lowers your recommendation rating
+                {t('dashboard.penaltyWarning')}
               </p>
             </div>
 
             {bidsReceived.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
                 <p className="text-muted-foreground">
-                  Bids will appear here once bidders place offers on your crops
+                  {t('dashboard.noBidsInfo')}
                 </p>
               </Card>
             ) : (
