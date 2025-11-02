@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Filter, MapPin, FileText, AlertTriangle, User, X, Handshake } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
@@ -319,6 +320,9 @@ const BidderDashboard = () => {
                         <MapPin className="h-3 w-3" />
                         <span>{crop.location_state}</span>
                       </div>
+                      <p className="text-sm text-muted-foreground">
+                        Posted: <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
+                      </p>
                       <div className="flex items-center justify-between pt-2 border-t border-border">
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-muted-foreground">Farmer:</span>

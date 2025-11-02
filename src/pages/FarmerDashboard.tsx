@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, Eye, FileText, AlertTriangle, Check, X, Handshake, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 import NavigationBar from "@/components/NavigationBar";
 import ChatbotWidget from "@/components/ChatbotWidget";
 import CropPricePredictorDialog from "@/components/CropPricePredictorDialog";
@@ -316,6 +317,9 @@ const FarmerDashboard = () => {
                       </p>
                       <p className="text-sm text-muted-foreground">
                         Status: <span className="font-medium text-foreground capitalize">{crop.status}</span>
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Posted: <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
                       </p>
                     </div>
 
