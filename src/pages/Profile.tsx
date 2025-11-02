@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
-import { translateText } from "@/utils/translate";
+import { translateText, normalizeToEnglish } from "@/utils/translate";
 
 
 const Profile = () => {
@@ -102,12 +102,16 @@ const Profile = () => {
 
   const handleSave = async () => {
     try {
+      // Normalize Hindi input to English for database storage
+      const normalizedName = await normalizeToEnglish(editedProfile.name);
+      const normalizedState = await normalizeToEnglish(editedProfile.location_state);
+      
       const { error } = await supabase
         .from("profiles")
         .update({
-          name: editedProfile.name,
+          name: normalizedName,
           contact_number: editedProfile.contact_number,
-          location_state: editedProfile.location_state,
+          location_state: normalizedState,
           date_of_birth: editedProfile.date_of_birth,
         })
         .eq("id", user?.id);

@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { z } from "zod";
+import { normalizeToEnglish } from "@/utils/translate";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -69,12 +70,16 @@ const Auth = () => {
       
       setIsLoading(true);
       
+      // Normalize Hindi input to English for database storage
+      const normalizedName = await normalizeToEnglish(validatedData.name);
+      const normalizedState = await normalizeToEnglish(validatedData.location_state);
+      
       const { error } = await signUp({
-        name: validatedData.name,
+        name: normalizedName,
         email: validatedData.email,
         password: validatedData.password,
         contact_number: validatedData.contact_number,
-        location_state: validatedData.location_state,
+        location_state: normalizedState,
         date_of_birth: validatedData.date_of_birth,
         role: validatedData.userType
       });

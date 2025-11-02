@@ -50,3 +50,25 @@ export async function translateNameToEnglish(hindiName: string): Promise<string>
 export async function translateNameToHindi(englishName: string): Promise<string> {
   return translateText(englishName, 'en', 'hi');
 }
+
+/**
+ * Detects if text contains Hindi (Devanagari) script
+ * @param text - Text to check
+ * @returns True if text contains Hindi characters
+ */
+export function detectHindiScript(text: string): boolean {
+  const devanagariRegex = /[\u0900-\u097F]/;
+  return devanagariRegex.test(text);
+}
+
+/**
+ * Normalizes text to English if it's in Hindi
+ * @param text - Text to normalize
+ * @returns English version of the text
+ */
+export async function normalizeToEnglish(text: string): Promise<string> {
+  if (!text || !detectHindiScript(text)) {
+    return text; // Already in English or empty
+  }
+  return translateText(text, 'hi', 'en');
+}
