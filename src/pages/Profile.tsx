@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
 const Profile = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState<any>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -69,12 +71,12 @@ const Profile = () => {
 
       if (error) throw error;
       
-      toast.success("Profile updated successfully!");
+      toast.success(t('profile.updateSuccess'));
       setIsEditing(false);
       fetchProfile();
     } catch (error: any) {
       console.error("Error updating profile:", error);
-      toast.error("Failed to update profile");
+      toast.error(t('profile.updateError'));
     }
   };
 
@@ -95,7 +97,7 @@ const Profile = () => {
         <NavigationBar />
         <main className="container mx-auto px-4 pt-24 pb-12">
           <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-            <p className="text-muted-foreground">Loading profile...</p>
+            <p className="text-muted-foreground">{t('profile.loading')}</p>
           </Card>
         </main>
       </div>
@@ -108,7 +110,7 @@ const Profile = () => {
       
       <main className="container mx-auto px-4 pt-24 pb-12">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold text-foreground mb-8">My Profile</h1>
+          <h1 className="text-4xl font-bold text-foreground mb-8">{t('profile.title')}</h1>
           
           <Card className="p-8 bg-gradient-card shadow-soft rounded-2xl border-border">
             <div className="flex flex-col items-center mb-8">
@@ -125,7 +127,7 @@ const Profile = () => {
                 </h2>
                 <RatingDisplay rating={profile?.recommendation_rating || 4.0} size="lg" />
                 <p className="text-sm text-muted-foreground mt-2">
-                  {profile?.completed_deals_count || 0} deals completed
+                  {profile?.completed_deals_count || 0} {t('profile.dealsCompleted')}
                 </p>
               </div>
             </div>
@@ -134,7 +136,7 @@ const Profile = () => {
               {isEditing ? (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
+                    <Label htmlFor="name">{t('profile.name')}</Label>
                     <Input
                       id="name"
                       value={editedProfile.name}
@@ -144,18 +146,18 @@ const Profile = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{t('profile.email')}</Label>
                     <Input
                       id="email"
                       value={editedProfile.email}
                       disabled
                       className="rounded-full bg-muted"
                     />
-                    <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+                    <p className="text-xs text-muted-foreground">{t('profile.emailNote')}</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="contact">Contact Number</Label>
+                    <Label htmlFor="contact">{t('profile.contact')}</Label>
                     <Input
                       id="contact"
                       value={editedProfile.contact_number}
@@ -165,7 +167,7 @@ const Profile = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="location">Location</Label>
+                    <Label htmlFor="location">{t('profile.location')}</Label>
                     <Input
                       id="location"
                       value={editedProfile.location_state}
@@ -175,7 +177,7 @@ const Profile = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="dob">Date of Birth</Label>
+                    <Label htmlFor="dob">{t('profile.dob')}</Label>
                     <Input
                       id="dob"
                       type="date"
@@ -192,7 +194,7 @@ const Profile = () => {
                       onClick={handleSave}
                     >
                       <Save className="h-4 w-4 mr-2" />
-                      Save Changes
+                      {t('profile.save')}
                     </Button>
                     <Button
                       variant="outline"
@@ -200,7 +202,7 @@ const Profile = () => {
                       onClick={handleCancel}
                     >
                       <X className="h-4 w-4 mr-2" />
-                      Cancel
+                      {t('profile.cancel')}
                     </Button>
                   </div>
                 </>
@@ -210,7 +212,7 @@ const Profile = () => {
                     <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
                       <User className="h-5 w-5 text-primary" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Name</p>
+                        <p className="text-sm text-muted-foreground">{t('profile.name')}</p>
                         <p className="font-medium text-foreground">{profile?.name}</p>
                       </div>
                     </div>
@@ -218,7 +220,7 @@ const Profile = () => {
                     <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
                       <Mail className="h-5 w-5 text-primary" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Email</p>
+                        <p className="text-sm text-muted-foreground">{t('profile.email')}</p>
                         <p className="font-medium text-foreground">{profile?.email}</p>
                       </div>
                     </div>
@@ -226,7 +228,7 @@ const Profile = () => {
                     <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
                       <Phone className="h-5 w-5 text-primary" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Contact</p>
+                        <p className="text-sm text-muted-foreground">{t('profile.contact')}</p>
                         <p className="font-medium text-foreground">{profile?.contact_number}</p>
                       </div>
                     </div>
@@ -234,7 +236,7 @@ const Profile = () => {
                     <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
                       <MapPin className="h-5 w-5 text-primary" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Location</p>
+                        <p className="text-sm text-muted-foreground">{t('profile.location')}</p>
                         <p className="font-medium text-foreground">{profile?.location_state}</p>
                       </div>
                     </div>
@@ -242,7 +244,7 @@ const Profile = () => {
                     <div className="flex items-center gap-3 p-4 bg-background/50 rounded-xl">
                       <User className="h-5 w-5 text-primary" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Date of Birth</p>
+                        <p className="text-sm text-muted-foreground">{t('profile.dob')}</p>
                         <p className="font-medium text-foreground">
                           {profile?.date_of_birth 
                             ? new Date(profile.date_of_birth).toLocaleDateString('en-IN', { 
@@ -250,7 +252,7 @@ const Profile = () => {
                                 month: 'long', 
                                 day: 'numeric' 
                               })
-                            : 'Not provided'}
+                            : t('profile.dobNotProvided')}
                         </p>
                       </div>
                     </div>
@@ -261,7 +263,7 @@ const Profile = () => {
                     onClick={() => setIsEditing(true)}
                   >
                     <Edit2 className="h-4 w-4 mr-2" />
-                    Edit Profile
+                    {t('profile.edit')}
                   </Button>
                 </>
               )}

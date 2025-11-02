@@ -17,11 +17,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
 const FarmerDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [crops, setCrops] = useState<any[]>([]);
   const [bidsReceived, setBidsReceived] = useState<any[]>([]);
   const [deals, setDeals] = useState<any[]>([]);
@@ -58,7 +60,7 @@ const FarmerDashboard = () => {
       setCrops(data || []);
     } catch (error: any) {
       console.error("Error fetching crops:", error);
-      toast.error("Failed to load crops");
+      toast.error(t('toast.error'));
     } finally {
       setLoading(false);
     }
@@ -93,7 +95,7 @@ const FarmerDashboard = () => {
       setBidsReceived(data || []);
     } catch (error: any) {
       console.error("Error fetching bids:", error);
-      toast.error("Failed to load bids");
+      toast.error(t('toast.error'));
     }
   };
 
@@ -141,7 +143,7 @@ const FarmerDashboard = () => {
         .eq("id", cropId);
 
       if (error) throw error;
-      toast.success("Crop deleted successfully");
+      toast.success(t('toast.cropDeleted'));
       fetchCrops();
     } catch (error: any) {
       console.error("Error deleting crop:", error);
@@ -157,7 +159,7 @@ const FarmerDashboard = () => {
 
       if (response.error) throw response.error;
       
-      toast.success("Bid accepted successfully!");
+      toast.success(t('toast.bidAccepted'));
       fetchBids();
       fetchCrops();
       fetchDeals();
@@ -175,7 +177,7 @@ const FarmerDashboard = () => {
 
       if (response.error) throw response.error;
       
-      toast.success("Bid rejected");
+      toast.success(t('toast.bidRejected'));
       fetchBids();
     } catch (error: any) {
       console.error("Error rejecting bid:", error);
@@ -239,7 +241,7 @@ const FarmerDashboard = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h1 className="text-4xl font-bold text-foreground">Farmer Dashboard</h1>
+              <h1 className="text-4xl font-bold text-foreground">{t('farmer.title')}</h1>
               <p className="text-muted-foreground mt-1">Manage your crops and view incoming bids</p>
             </div>
             <div className="flex items-center gap-4">
@@ -259,14 +261,14 @@ const FarmerDashboard = () => {
 
         <Tabs defaultValue="crops" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
-            <TabsTrigger value="crops" className="rounded-full">My Crops</TabsTrigger>
+            <TabsTrigger value="crops" className="rounded-full">{t('farmer.myCrops')}</TabsTrigger>
             <TabsTrigger value="bids" className="rounded-full">
-              Bids Received
+              {t('farmer.bidsReceived')}
               {bidsReceived.length > 0 && (
                 <Badge className="ml-2 bg-primary text-primary-foreground">{bidsReceived.length}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="deals" className="rounded-full">My Deals</TabsTrigger>
+            <TabsTrigger value="deals" className="rounded-full">{t('farmer.myDeals')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="crops" className="space-y-4">
@@ -279,13 +281,13 @@ const FarmerDashboard = () => {
                 }}
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Add New Crop
+                {t('farmer.addCrop')}
               </Button>
             </div>
 
             {loading ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-                <p className="text-muted-foreground">Loading crops...</p>
+                <p className="text-muted-foreground">{t('dashboard.loading')}</p>
               </Card>
             ) : crops.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">

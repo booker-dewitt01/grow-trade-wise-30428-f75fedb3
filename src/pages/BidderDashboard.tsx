@@ -17,11 +17,13 @@ import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
 const BidderDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [bidDialogOpen, setBidDialogOpen] = useState(false);
   const [userProfileOpen, setUserProfileOpen] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState<any>(null);
@@ -289,7 +291,7 @@ const BidderDashboard = () => {
 
             {loading ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-                <p className="text-muted-foreground">Loading crops...</p>
+                <p className="text-muted-foreground">{t('dashboard.loading')}</p>
               </Card>
             ) : crops.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
@@ -357,7 +359,7 @@ const BidderDashboard = () => {
                         setBidDialogOpen(true);
                       }}
                     >
-                      Place Bid
+                      {t('bidder.placeBid')}
                     </Button>
                   </Card>
                 ))}
