@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { z } from "zod";
 
 const signupSchema = z.object({
@@ -33,6 +34,7 @@ const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { signUp, signIn, user } = useAuth();
+  const { t } = useLanguage();
   const [isLoading, setIsLoading] = useState(false);
 
   const [signupData, setSignupData] = useState({
@@ -173,14 +175,14 @@ const Auth = () => {
         <Card className="p-8 bg-gradient-card shadow-hover rounded-2xl border-border">
           <Tabs defaultValue="signup" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted rounded-full p-1">
-              <TabsTrigger value="signup" className="rounded-full">Sign Up</TabsTrigger>
-              <TabsTrigger value="login" className="rounded-full">Login</TabsTrigger>
+              <TabsTrigger value="signup" className="rounded-full">{t('auth.signup')}</TabsTrigger>
+              <TabsTrigger value="login" className="rounded-full">{t('auth.login')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signup">
               <form onSubmit={handleSignup} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-name">Full Name</Label>
+                  <Label htmlFor="signup-name">{t('auth.fullName')}</Label>
                   <Input
                     id="signup-name"
                     type="text"
@@ -192,7 +194,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{t('auth.email')}</Label>
                   <Input
                     id="signup-email"
                     type="email"
@@ -204,7 +206,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="contact-number">Contact Number</Label>
+                  <Label htmlFor="contact-number">{t('auth.contactNumber')}</Label>
                   <Input
                     id="contact-number"
                     type="tel"
@@ -216,7 +218,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="location-state">State</Label>
+                  <Label htmlFor="location-state">{t('auth.state')}</Label>
                   <Input
                     id="location-state"
                     type="text"
@@ -228,7 +230,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="date-of-birth">Date of Birth</Label>
+                  <Label htmlFor="date-of-birth">{t('auth.dateOfBirth')}</Label>
                   <Input
                     id="date-of-birth"
                     type="date"
@@ -240,7 +242,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password (min 8 characters)</Label>
+                  <Label htmlFor="signup-password">{t('auth.password')}</Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -252,7 +254,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirm Password</Label>
+                  <Label htmlFor="confirm-password">{t('auth.confirmPassword')}</Label>
                   <Input
                     id="confirm-password"
                     type="password"
@@ -264,7 +266,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="user-type">I am a</Label>
+                  <Label htmlFor="user-type">{t('auth.iAm')}</Label>
                   <div className="grid grid-cols-2 gap-2">
                     <Button
                       type="button"
@@ -272,7 +274,7 @@ const Auth = () => {
                       onClick={() => setSignupData({ ...signupData, userType: "farmer" })}
                       className="rounded-full"
                     >
-                      Farmer
+                      {t('auth.farmer')}
                     </Button>
                     <Button
                       type="button"
@@ -280,7 +282,7 @@ const Auth = () => {
                       onClick={() => setSignupData({ ...signupData, userType: "bidder" })}
                       className="rounded-full"
                     >
-                      Bidder
+                      {t('auth.bidder')}
                     </Button>
                   </div>
                 </div>
@@ -290,7 +292,7 @@ const Auth = () => {
                   className="w-full rounded-full bg-primary hover:bg-primary-dark"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Creating Account..." : "Create Account"}
+                  {isLoading ? t('auth.creating') : t('auth.createAccount')}
                 </Button>
               </form>
             </TabsContent>
@@ -298,7 +300,7 @@ const Auth = () => {
             <TabsContent value="login">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="login-email">Email</Label>
+                  <Label htmlFor="login-email">{t('auth.email')}</Label>
                   <Input
                     id="login-email"
                     type="email"
@@ -310,7 +312,7 @@ const Auth = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="login-password">Password</Label>
+                  <Label htmlFor="login-password">{t('auth.password')}</Label>
                   <Input
                     id="login-password"
                     type="password"
@@ -326,7 +328,7 @@ const Auth = () => {
                   className="w-full rounded-full bg-primary hover:bg-primary-dark"
                   disabled={isLoading}
                 >
-                  {isLoading ? "Logging in..." : "Login"}
+                  {isLoading ? t('auth.loggingIn') : t('auth.login')}
                 </Button>
               </form>
             </TabsContent>
@@ -334,9 +336,9 @@ const Auth = () => {
         </Card>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
-          By continuing, you agree to our{" "}
+          {t('auth.terms')}{" "}
           <Link to="/policies" className="text-primary hover:underline">
-            Terms & Policies
+            {t('auth.termsLink')}
           </Link>
         </p>
       </div>
