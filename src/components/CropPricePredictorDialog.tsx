@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const stateMap: Record<string, number> = {
   "Andhra Pradesh": 0,
@@ -65,12 +66,13 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
   const [predictedPrice, setPredictedPrice] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const handlePredict = async () => {
     if (!selectedCrop || !selectedState) {
       toast({
-        title: "Missing Information",
-        description: "Please select both crop and state.",
+        title: t('toast.missingInfo'),
+        description: t('toast.selectCropState'),
         variant: "destructive"
       });
       return;
@@ -99,8 +101,8 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
     } catch (error) {
       console.error("Prediction error:", error);
       toast({
-        title: "Error",
-        description: "Failed to get price prediction. Please try again.",
+        title: t('common.error'),
+        description: t('toast.predictionError'),
         variant: "destructive"
       });
     } finally {
@@ -114,23 +116,23 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
         {trigger || (
           <Button className="gap-2 bg-primary hover:bg-primary-dark">
             <TrendingUp className="h-4 w-4" />
-            Crop Price Predictor
+            {t('cropPredictor.title')}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>🌾 Crop Price Predictor</DialogTitle>
+          <DialogTitle>🌾 {t('cropPredictor.title')}</DialogTitle>
           <DialogDescription>
-            Select your crop and state to get the predicted market price.
+            {t('cropPredictor.subtitle')}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="crop">Crop</Label>
+            <Label htmlFor="crop">{t('cropPredictor.crop')}</Label>
             <Select value={selectedCrop} onValueChange={setSelectedCrop}>
               <SelectTrigger id="crop">
-                <SelectValue placeholder="Select a crop" />
+                <SelectValue placeholder={t('cropPredictor.selectCrop')} />
               </SelectTrigger>
               <SelectContent>
                 {Object.keys(cropMap).map((crop) => (
@@ -143,10 +145,10 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="state">State</Label>
+            <Label htmlFor="state">{t('cropPredictor.state')}</Label>
             <Select value={selectedState} onValueChange={setSelectedState}>
               <SelectTrigger id="state">
-                <SelectValue placeholder="Select a state" />
+                <SelectValue placeholder={t('cropPredictor.selectState')} />
               </SelectTrigger>
               <SelectContent>
                 {Object.keys(stateMap).map((state) => (
@@ -163,14 +165,14 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
             disabled={isLoading || !selectedCrop || !selectedState}
             className="w-full"
           >
-            {isLoading ? "Predicting..." : "Get Predicted Price"}
+            {isLoading ? t('cropPredictor.predicting') : t('cropPredictor.getPredictedPrice')}
           </Button>
 
           {predictedPrice !== null && (
             <div className="p-4 bg-accent rounded-lg text-center">
-              <p className="text-sm text-muted-foreground mb-1">Predicted Price</p>
+              <p className="text-sm text-muted-foreground mb-1">{t('cropPredictor.predictedPrice')}</p>
               <p className="text-2xl font-bold text-primary">
-                ₹{predictedPrice.toFixed(2)} per quintal
+                ₹{predictedPrice.toFixed(2)} {t('cropPredictor.perQuintal')}
               </p>
             </div>
           )}

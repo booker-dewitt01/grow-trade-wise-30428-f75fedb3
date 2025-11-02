@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface RatingDialogProps {
   open: boolean;
@@ -14,13 +15,14 @@ interface RatingDialogProps {
 }
 
 const RatingDialog = ({ open, onOpenChange, dealId, otherPartyName, onSuccess }: RatingDialogProps) => {
+  const { t } = useLanguage();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      toast.error("Please select a rating");
+      toast.error(t('toast.selectRating'));
       return;
     }
 
@@ -32,7 +34,7 @@ const RatingDialog = ({ open, onOpenChange, dealId, otherPartyName, onSuccess }:
 
       if (response.error) throw response.error;
       
-      toast.success("Rating submitted successfully!");
+      toast.success(t('toast.ratingSubmitted'));
       onOpenChange(false);
       onSuccess();
     } catch (error: any) {
@@ -47,9 +49,9 @@ const RatingDialog = ({ open, onOpenChange, dealId, otherPartyName, onSuccess }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Rate {otherPartyName}</DialogTitle>
+          <DialogTitle>{t('ratingDialog.title')} {otherPartyName}</DialogTitle>
           <DialogDescription>
-            How was your experience with {otherPartyName}? Your rating helps build trust in the community.
+            {t('ratingDialog.description')} {otherPartyName}? {t('ratingDialog.helpsBuildTrust')}
           </DialogDescription>
         </DialogHeader>
 
@@ -77,7 +79,7 @@ const RatingDialog = ({ open, onOpenChange, dealId, otherPartyName, onSuccess }:
 
           {rating > 0 && (
             <p className="text-sm text-muted-foreground">
-              You selected {rating} star{rating !== 1 ? 's' : ''}
+              {t('ratingDialog.youSelected')} {rating} {rating !== 1 ? t('ratingDialog.stars') : t('ratingDialog.star')}
             </p>
           )}
         </div>
@@ -89,14 +91,14 @@ const RatingDialog = ({ open, onOpenChange, dealId, otherPartyName, onSuccess }:
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
-            Cancel
+            {t('bidDialog.cancel')}
           </Button>
           <Button
             className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
             onClick={handleSubmit}
             disabled={loading || rating === 0}
           >
-            {loading ? "Submitting..." : "Submit Rating"}
+            {loading ? t('ratingDialog.submitting') : t('ratingDialog.submitRating')}
           </Button>
         </div>
       </DialogContent>

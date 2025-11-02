@@ -8,6 +8,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import RatingDisplay from "@/components/RatingDisplay";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FarmerProfileDialogProps {
   open: boolean;
@@ -24,11 +25,13 @@ interface FarmerProfileDialogProps {
 }
 
 const FarmerProfileDialog = ({ open, onOpenChange, farmer }: FarmerProfileDialogProps) => {
+  const { t } = useLanguage();
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md bg-gradient-card rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-foreground">Farmer Profile</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-foreground">{t('farmerProfile.title')}</DialogTitle>
         </DialogHeader>
         
         <div className="space-y-6">
@@ -71,17 +74,17 @@ const FarmerProfileDialog = ({ open, onOpenChange, farmer }: FarmerProfileDialog
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                   <Star className="h-4 w-4 text-primary" />
                 </div>
-                <span className="text-foreground">{farmer.totalDeals} successful deals</span>
+                <span className="text-foreground">{farmer.totalDeals} {t('farmerProfile.successfulDeals')}</span>
               </div>
             )}
           </div>
 
           <div className="flex gap-2 pt-4">
             <Badge className="bg-primary/10 text-primary border-primary/20">
-              Verified Farmer
+              {t('farmerProfile.verifiedFarmer')}
             </Badge>
             <Badge variant="outline" className="border-border">
-              Active Seller
+              {t('farmerProfile.activeSeller')}
             </Badge>
           </div>
         </div>

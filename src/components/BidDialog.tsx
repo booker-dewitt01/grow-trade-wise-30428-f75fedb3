@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BidDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ interface BidDialogProps {
 
 const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [step, setStep] = useState<"enter" | "confirm">("enter");
   const [bidAmount, setBidAmount] = useState("");
   const [bidQuantity, setBidQuantity] = useState("");
@@ -30,15 +32,15 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
 
   const handleNext = () => {
     if (!bidAmount || parseFloat(bidAmount) <= 0) {
-      toast.error("Please enter a valid bid amount");
+      toast.error(t('toast.invalidBidAmount'));
       return;
     }
     if (!bidQuantity || parseFloat(bidQuantity) < 0.4) {
-      toast.error("Minimum bid quantity is 0.4 quintal (40 kg)");
+      toast.error(t('toast.minimumBidQuantity'));
       return;
     }
     if (parseFloat(bidQuantity) > crop.stock_quintal) {
-      toast.error(`Maximum available quantity is ${crop.stock_quintal} quintal`);
+      toast.error(`${t('toast.maxQuantity')} ${crop.stock_quintal} ${t('toast.quintal')}`);
       return;
     }
     setStep("confirm");
@@ -46,7 +48,7 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
 
   const handleConfirm = async () => {
     if (!user) {
-      toast.error("You must be logged in to place a bid");
+      toast.error(t('toast.mustBeLoggedIn'));
       return;
     }
 
@@ -65,8 +67,8 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
 
       if (error) throw error;
 
-      toast.success("Bid placed successfully!", {
-        description: `Your bid of ₹${bidAmount}/quintal for ${bidQuantity} quintal has been submitted.`,
+      toast.success(t('toast.bidPlaced'), {
+        description: `${t('toast.bidPlacedDescription')} ₹${bidAmount}${t('toast.perQuintalFor')} ${bidQuantity} ${t('toast.quintal')} ${t('toast.hasBeenSubmitted')}`,
       });
       onSuccess?.();
       onOpenChange(false);
@@ -92,12 +94,12 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
       <DialogContent className="sm:max-w-md bg-gradient-card rounded-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl">
-            {step === "enter" ? "Place Your Bid" : "Confirm Your Bid"}
+            {step === "enter" ? t('bidDialog.placeYourBid') : t('bidDialog.confirmYourBid')}
           </DialogTitle>
           <DialogDescription>
             {step === "enter"
-              ? "Enter your bid amount for this crop listing"
-              : "Please review and confirm your bid details"}
+              ? t('bidDialog.enterBidAmount')
+              : t('bidDialog.reviewConfirm')}
           </DialogDescription>
         </DialogHeader>
 
@@ -106,23 +108,23 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
             <div className="space-y-2">
               <h3 className="font-semibold text-lg text-foreground">{crop.name}</h3>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Available: {crop.stock_quintal} quintal</span>
+                <span>{t('bidDialog.available')}: {crop.stock_quintal} {t('toast.quintal')}</span>
                 <span>•</span>
-                <span>Quality: {crop.quality_details?.grade || "Standard"}</span>
+                <span>{t('bidDialog.quality')}: {crop.quality_details?.grade || t('bidDialog.standard')}</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Expected Price: <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
+                {t('bidDialog.expectedPrice')}: <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/{t('toast.quintal')}</span>
               </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="bidQuantity" className="text-base">
-                Quantity (Quintal)
+                {t('bidDialog.quantity')}
               </Label>
               <Input
                 id="bidQuantity"
                 type="number"
-                placeholder="Min 0.4 quintal"
+                placeholder={t('bidDialog.minQuantity')}
                 value={bidQuantity}
                 onChange={(e) => setBidQuantity(e.target.value)}
                 className="text-lg rounded-full"
@@ -134,14 +136,14 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
 
             <div className="space-y-2">
               <Label htmlFor="bidAmount" className="text-base">
-                Your Bid (₹/Quintal)
+                {t('bidDialog.yourBid')}
               </Label>
               <div className="relative">
                 <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="bidAmount"
                   type="number"
-                  placeholder="Enter your bid per quintal"
+                  placeholder={t('bidDialog.enterBidPerQuintal')}
                   value={bidAmount}
                   onChange={(e) => setBidAmount(e.target.value)}
                   className="pl-10 text-lg rounded-full"
@@ -151,11 +153,11 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
               </div>
               {bidAmount && bidQuantity && (
                 <p className="text-sm text-muted-foreground">
-                  Total: <span className="font-semibold text-primary">₹{(parseFloat(bidAmount) * parseFloat(bidQuantity)).toFixed(2)}</span>
+                  {t('bidDialog.total')}: <span className="font-semibold text-primary">₹{(parseFloat(bidAmount) * parseFloat(bidQuantity)).toFixed(2)}</span>
                 </p>
               )}
               <p className="text-xs text-muted-foreground">
-                Your bid will remain hidden from other bidders
+                {t('bidDialog.hiddenBid')}
               </p>
             </div>
 
@@ -165,13 +167,13 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
                 onClick={handleClose}
                 className="flex-1 rounded-full"
               >
-                Cancel
+                {t('bidDialog.cancel')}
               </Button>
               <Button
                 onClick={handleNext}
                 className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
               >
-                Next
+                {t('bidDialog.next')}
               </Button>
             </div>
           </div>
@@ -179,24 +181,24 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
           <div className="space-y-6 py-4">
             <div className="bg-accent/50 p-4 rounded-xl space-y-3">
               <div className="flex justify-between items-start">
-                <span className="text-sm text-muted-foreground">Crop</span>
+                <span className="text-sm text-muted-foreground">{t('bidDialog.crop')}</span>
                 <span className="font-semibold text-foreground text-right">{crop.name}</span>
               </div>
               <div className="flex justify-between items-start">
-                <span className="text-sm text-muted-foreground">Quantity</span>
-                <span className="font-medium text-foreground">{bidQuantity} quintal</span>
+                <span className="text-sm text-muted-foreground">{t('bidDialog.quantity')}</span>
+                <span className="font-medium text-foreground">{bidQuantity} {t('toast.quintal')}</span>
               </div>
               <div className="flex justify-between items-start">
-                <span className="text-sm text-muted-foreground">Quality</span>
-                <span className="font-medium text-foreground">{crop.quality_details?.grade || "Standard"}</span>
+                <span className="text-sm text-muted-foreground">{t('bidDialog.quality')}</span>
+                <span className="font-medium text-foreground">{crop.quality_details?.grade || t('bidDialog.standard')}</span>
               </div>
               <div className="h-px bg-border my-2" />
               <div className="flex justify-between items-start">
-                <span className="text-sm text-muted-foreground">Price/Quintal</span>
+                <span className="text-sm text-muted-foreground">{t('bidDialog.pricePerQuintal')}</span>
                 <span className="font-bold text-lg text-primary">₹{bidAmount}</span>
               </div>
               <div className="flex justify-between items-start">
-                <span className="text-sm text-muted-foreground">Total Amount</span>
+                <span className="text-sm text-muted-foreground">{t('bidDialog.totalAmount')}</span>
                 <span className="font-bold text-xl text-primary">₹{(parseFloat(bidAmount) * parseFloat(bidQuantity)).toFixed(2)}</span>
               </div>
             </div>
@@ -207,14 +209,14 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
                 onClick={() => setStep("enter")}
                 className="flex-1 rounded-full"
               >
-                Back
+                {t('bidDialog.back')}
               </Button>
               <Button
                 onClick={handleConfirm}
                 className="flex-1 rounded-full bg-primary hover:bg-primary-dark"
                 disabled={submitting}
               >
-                {submitting ? "Placing Bid..." : "Confirm Bid"}
+                {submitting ? t('bidDialog.placingBid') : t('bidDialog.confirmBid')}
               </Button>
             </div>
           </div>
