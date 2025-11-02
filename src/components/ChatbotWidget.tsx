@@ -25,6 +25,20 @@ const ChatbotWidget = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
+  // Update initial message when language changes
+  useEffect(() => {
+    setMessages(prev => {
+      const newMessages = [...prev];
+      if (newMessages.length > 0 && newMessages[0].role === "assistant") {
+        newMessages[0] = {
+          role: "assistant",
+          content: t('chatbot.initialMessage')
+        };
+      }
+      return newMessages;
+    });
+  }, [t]);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
