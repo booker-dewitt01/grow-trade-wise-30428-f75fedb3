@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Sprout, Users, TrendingUp } from "lucide-react";
+import { Sprout, Users, TrendingUp, Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -7,10 +7,26 @@ import heroImage from "@/assets/hero-farmland.jpg";
 
 const Index = () => {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
+
+  const toggleLanguage = () => {
+    setLanguage(language === 'en' ? 'hi' : 'en');
+  };
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Language Toggle Button */}
+      <div className="fixed top-6 right-6 z-50">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={toggleLanguage}
+          className="rounded-full bg-background/80 backdrop-blur-sm border-border hover:bg-accent shadow-soft"
+        >
+          <Languages className="h-5 w-5" />
+        </Button>
+      </div>
+
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
         <div
