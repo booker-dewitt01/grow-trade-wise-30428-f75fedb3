@@ -86,7 +86,7 @@ const translations = {
     'services.title': 'Our Services',
     'services.subtitle': 'Access our AI-powered tools to help you make better farming decisions',
     'services.chatbot.title': 'AI Chatbot Assistant',
-    'services.chatbot.desc': 'Get instant answers about farming practices, crop management, and platform guidance from our AI assistant KisaanSaathi.',
+    'services.chatbot.desc': 'Get instant answers about farming practices, crop management, and platform guidance from our AI assistant KrishiSaathi.',
     'services.predictor.title': 'Crop Price Predictor',
     'services.predictor.desc': 'Get AI-powered price predictions for your crops based on current market trends and historical data.',
     'services.more.title': 'Want to access more features?',
@@ -379,9 +379,9 @@ const translations = {
     'cropForm.addCrop': 'Add Crop',
     
     // Chatbot
-    'chatbot.title': '🌾 KisaanSaathi',
+    'chatbot.title': '🌾 KrishiSaathi',
     'chatbot.subtitle': 'Your farming companion',
-    'chatbot.initialMessage': '🙏 Namaste! I\'m KisaanSaathi, your farming companion. I can help you with pricing advice, crop suggestions, and guide you through the platform. How may I assist you today?',
+    'chatbot.initialMessage': '🙏 Namaste! I\'m KrishiSaathi, your farming companion. I can help you with pricing advice, crop suggestions, and guide you through the platform. How may I assist you today?',
     'chatbot.placeholder': 'Type your message...',
     'chatbot.thinking': 'Thinking...',
     
@@ -494,7 +494,7 @@ const translations = {
     'services.title': 'हमारी सेवाएं',
     'services.subtitle': 'बेहतर खेती के निर्णय लेने में मदद के लिए हमारे AI-संचालित उपकरणों तक पहुंचें',
     'services.chatbot.title': 'AI चैटबॉट सहायक',
-    'services.chatbot.desc': 'हमारे AI सहायक किसान साथी से खेती की प्रथाओं, फसल प्रबंधन और मंच मार्गदर्शन के बारे में तत्काल उत्तर प्राप्त करें।',
+    'services.chatbot.desc': 'हमारे AI सहायक कृषिसाथी से खेती की प्रथाओं, फसल प्रबंधन और मंच मार्गदर्शन के बारे में तत्काल उत्तर प्राप्त करें।',
     'services.predictor.title': 'फसल मूल्य भविष्यवक्ता',
     'services.predictor.desc': 'वर्तमान बाजार रुझानों और ऐतिहासिक डेटा के आधार पर अपनी फसलों के लिए AI-संचालित मूल्य पूर्वानुमान प्राप्त करें।',
     'services.more.title': 'अधिक सुविधाओं तक पहुंचना चाहते हैं?',
@@ -787,9 +787,9 @@ const translations = {
     'cropForm.addCrop': 'फसल जोड़ें',
     
     // Chatbot
-    'chatbot.title': '🌾 किसान साथी',
+    'chatbot.title': '🌾 कृषिसाथी',
     'chatbot.subtitle': 'आपका खेती साथी',
-    'chatbot.initialMessage': '🙏 नमस्ते! मैं किसान साथी हूं, आपका खेती साथी। मैं आपको मूल्य निर्धारण सलाह, फसल सुझाव और मंच के माध्यम से मार्गदर्शन करने में मदद कर सकता हूं। आज मैं आपकी कैसे सहायता कर सकता हूं?',
+    'chatbot.initialMessage': '🙏 नमस्ते! मैं कृषिसाथी हूं, आपका खेती साथी। मैं आपको मूल्य निर्धारण सलाह, फसल सुझाव और मंच के माध्यम से मार्गदर्शन करने में मदद कर सकता हूं। आज मैं आपकी कैसे सहायता कर सकता हूं?',
     'chatbot.placeholder': 'अपना संदेश टाइप करें...',
     'chatbot.thinking': 'सोच रहा हूं...',
     
