@@ -165,7 +165,7 @@ const FarmerDashboard = () => {
       fetchDeals();
     } catch (error: any) {
       console.error("Error accepting bid:", error);
-      toast.error(error.message || "Failed to accept bid");
+      toast.error(error.message || t('toast.failedAcceptBid'));
     }
   };
 
@@ -181,7 +181,7 @@ const FarmerDashboard = () => {
       fetchBids();
     } catch (error: any) {
       console.error("Error rejecting bid:", error);
-      toast.error(error.message || "Failed to reject bid");
+      toast.error(error.message || t('toast.failedRejectBid'));
     }
   };
 
@@ -194,11 +194,11 @@ const FarmerDashboard = () => {
       if (response.error) throw response.error;
       
       const bothSealed = response.data?.data?.bothSealed;
-      toast.success(bothSealed ? "Deal completed! You can now rate each other." : "Deal sealed. Waiting for other party.");
+      toast.success(bothSealed ? t('toast.dealCompleted') : t('toast.dealSealed'));
       fetchDeals();
     } catch (error: any) {
       console.error("Error sealing deal:", error);
-      toast.error(error.message || "Failed to seal deal");
+      toast.error(error.message || t('toast.failedSealDeal'));
     }
   };
 
@@ -212,14 +212,14 @@ const FarmerDashboard = () => {
 
       if (response.error) throw response.error;
       
-      toast.success("Deal cancelled. Your rating has been adjusted.");
+      toast.success(t('toast.dealCancelled'));
       fetchDeals();
       fetchCrops();
       setCancelDialogOpen(false);
       setSelectedDealId(null);
     } catch (error: any) {
       console.error("Error cancelling deal:", error);
-      toast.error(error.message || "Failed to cancel deal");
+      toast.error(error.message || t('toast.failedCancelDeal'));
     }
   };
 
@@ -242,7 +242,7 @@ const FarmerDashboard = () => {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h1 className="text-4xl font-bold text-foreground">{t('farmer.title')}</h1>
-              <p className="text-muted-foreground mt-1">Manage your crops and view incoming bids</p>
+              <p className="text-muted-foreground mt-1">{t('farmer.subtitle')}</p>
             </div>
             <div className="flex items-center gap-4">
               <RatingDisplay rating={farmerRating} size="lg" />
@@ -253,7 +253,7 @@ const FarmerDashboard = () => {
                 onClick={() => navigate("/policies")}
               >
                 <FileText className="h-4 w-4 mr-2" />
-                Policies
+                {t('farmer.policies')}
               </Button>
             </div>
           </div>
@@ -291,7 +291,7 @@ const FarmerDashboard = () => {
               </Card>
             ) : crops.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-                <p className="text-muted-foreground">No crops listed yet. Add your first crop to get started!</p>
+                <p className="text-muted-foreground">{t('farmer.noCropsYet')}</p>
               </Card>
             ) : (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -303,25 +303,25 @@ const FarmerDashboard = () => {
                     <div className="flex justify-between items-start mb-4">
                       <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
                       <Badge className="bg-primary text-primary-foreground">
-                        {crop.quality_details?.grade || "Standard"}
+                        {crop.quality_details?.grade || t('farmer.standard')}
                       </Badge>
                     </div>
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Stock: <span className="font-medium text-foreground">{crop.stock_quintal} quintal</span>
+                        {t('farmer.stock')} <span className="font-medium text-foreground">{crop.stock_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Expected: <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
+                        {t('farmer.expected')} <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Location: <span className="font-medium text-foreground">{crop.location_state}</span>
+                        {t('farmer.location')} <span className="font-medium text-foreground">{crop.location_state}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Status: <span className="font-medium text-foreground capitalize">{crop.status}</span>
+                        {t('farmer.status')} <span className="font-medium text-foreground capitalize">{crop.status}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Posted: <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
+                        {t('farmer.posted')} <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
                       </p>
                     </div>
 
@@ -336,7 +336,7 @@ const FarmerDashboard = () => {
                         }}
                       >
                         <Edit2 className="h-3 w-3 mr-1" />
-                        Edit
+                        {t('farmer.edit')}
                       </Button>
                       <Button 
                         variant="outline" 
@@ -376,7 +376,7 @@ const FarmerDashboard = () => {
                   >
                   <div className="flex items-start justify-between mb-4">
                       <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
-                      <Badge className="bg-primary/10 text-primary">New</Badge>
+                      <Badge className="bg-primary/10 text-primary">{t('farmer.new')}</Badge>
                     </div>
 
                     <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border">
@@ -394,16 +394,16 @@ const FarmerDashboard = () => {
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Bid Amount: <span className="font-semibold text-primary text-lg">₹{bid.bid_amount_per_quintal}/quintal</span>
+                        {t('farmer.bidAmount')} <span className="font-semibold text-primary text-lg">₹{bid.bid_amount_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Quantity: <span className="font-medium text-foreground">{bid.bid_quantity_quintal} quintal</span>
+                        {t('farmer.quantity')} <span className="font-medium text-foreground">{bid.bid_quantity_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Total: <span className="font-semibold text-primary">₹{(bid.bid_amount_per_quintal * bid.bid_quantity_quintal).toFixed(2)}</span>
+                        {t('farmer.total')} <span className="font-semibold text-primary">₹{(bid.bid_amount_per_quintal * bid.bid_quantity_quintal).toFixed(2)}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Contact: <span className="font-medium text-foreground">{bid.bidder?.contact_number}</span>
+                        {t('farmer.contact')} <span className="font-medium text-foreground">{bid.bidder?.contact_number}</span>
                       </p>
                     </div>
 
@@ -413,7 +413,7 @@ const FarmerDashboard = () => {
                         onClick={() => handleAcceptBid(bid.id)}
                       >
                         <Check className="h-4 w-4 mr-1" />
-                        Accept
+                        {t('farmer.accept')}
                       </Button>
                       <Button 
                         variant="outline" 
@@ -421,7 +421,7 @@ const FarmerDashboard = () => {
                         onClick={() => handleRejectBid(bid.id)}
                       >
                         <X className="h-4 w-4 mr-1" />
-                        Decline
+                        {t('farmer.decline')}
                       </Button>
                     </div>
                   </Card>
@@ -434,7 +434,7 @@ const FarmerDashboard = () => {
             {deals.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
                 <p className="text-muted-foreground">
-                  Your completed and ongoing deals will appear here
+                  {t('farmer.noDealsYet')}
                 </p>
               </Card>
             ) : (
@@ -448,7 +448,7 @@ const FarmerDashboard = () => {
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
                         <div className="flex items-center gap-2">
-                          <p className="text-sm text-muted-foreground">with {deal.bidder?.name}</p>
+                          <p className="text-sm text-muted-foreground">{t('farmer.with')} {deal.bidder?.name}</p>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -465,7 +465,7 @@ const FarmerDashboard = () => {
                             }}
                           >
                             <User className="h-3 w-3 mr-1" />
-                            View Profile
+                            {t('farmer.viewProfile')}
                           </Button>
                         </div>
                       </div>
@@ -480,20 +480,20 @@ const FarmerDashboard = () => {
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Quantity: <span className="font-medium text-foreground">{deal.quantity_quintal} quintal</span>
+                        {t('farmer.quantity')} <span className="font-medium text-foreground">{deal.quantity_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Price: <span className="font-semibold text-primary">₹{deal.agreed_price_per_quintal}/quintal</span>
+                        {t('farmer.price')} <span className="font-semibold text-primary">₹{deal.agreed_price_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Total: <span className="font-semibold text-primary">₹{(deal.agreed_price_per_quintal * deal.quantity_quintal).toFixed(2)}</span>
+                        {t('farmer.total')} <span className="font-semibold text-primary">₹{(deal.agreed_price_per_quintal * deal.quantity_quintal).toFixed(2)}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Contact: <span className="font-medium text-foreground">{deal.bidder?.contact_number}</span>
+                        {t('farmer.contact')} <span className="font-medium text-foreground">{deal.bidder?.contact_number}</span>
                       </p>
                       {deal.penalty_amount > 0 && (
                         <p className="text-sm text-destructive">
-                          Penalty: ₹{deal.penalty_amount} ({deal.penalty_applied_to})
+                          {t('farmer.penalty')} ₹{deal.penalty_amount} ({deal.penalty_applied_to})
                         </p>
                       )}
                     </div>
@@ -505,21 +505,21 @@ const FarmerDashboard = () => {
                           onClick={() => handleSealDeal(deal.id)}
                         >
                           <Handshake className="h-4 w-4 mr-1" />
-                          Seal Deal
+                          {t('farmer.sealDeal')}
                         </Button>
                         <Button 
                           variant="outline" 
                           className="flex-1 rounded-full text-destructive"
                           onClick={() => openCancelDialog(deal.id)}
                         >
-                          Cancel
+                          {t('farmer.cancel')}
                         </Button>
                       </div>
                     )}
                     
                     {deal.status === "pending" && deal.farmer_sealed && !deal.bidder_sealed && (
                       <div className="text-center py-3 px-4 bg-primary/5 rounded-lg">
-                        <p className="text-sm text-muted-foreground">✓ You sealed this deal. Waiting for bidder to seal.</p>
+                        <p className="text-sm text-muted-foreground">{t('farmer.youSealed')}</p>
                       </div>
                     )}
                     
@@ -528,13 +528,13 @@ const FarmerDashboard = () => {
                         className="w-full rounded-full bg-primary hover:bg-primary-dark"
                         onClick={() => openRatingDialog(deal)}
                       >
-                        Rate {deal.bidder?.name}
+                        {t('farmer.rate')} {deal.bidder?.name}
                       </Button>
                     )}
                     
                     {deal.bidder_rated && deal.farmer_rated && (
                       <div className="text-center py-2">
-                        <p className="text-sm text-muted-foreground">✓ Both parties have rated this deal</p>
+                        <p className="text-sm text-muted-foreground">{t('farmer.bothRated')}</p>
                       </div>
                     )}
                   </Card>
@@ -557,15 +557,15 @@ const FarmerDashboard = () => {
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this deal?</AlertDialogTitle>
+            <AlertDialogTitle>{t('farmer.cancelDealTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Canceling this deal will slightly lower your reliability rating. This helps maintain trust in the community.
+              {t('farmer.cancelDealDesc')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep Deal</AlertDialogCancel>
+            <AlertDialogCancel>{t('farmer.keepDeal')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleCancelDeal} className="bg-destructive hover:bg-destructive/90">
-              Yes, Cancel Deal
+              {t('farmer.yesCancelDeal')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -576,7 +576,7 @@ const FarmerDashboard = () => {
           open={ratingDialogOpen}
           onOpenChange={setRatingDialogOpen}
           dealId={selectedDealForRating.id}
-          otherPartyName={selectedDealForRating.bidder?.name || "User"}
+          otherPartyName={selectedDealForRating.bidder?.name || t('farmer.user')}
           onSuccess={fetchDeals}
         />
       )}
