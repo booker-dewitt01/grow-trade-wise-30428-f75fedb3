@@ -14,16 +14,353 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bids: {
+        Row: {
+          bid_amount_per_quintal: number
+          bid_quantity_quintal: number
+          bidder_id: string
+          created_at: string | null
+          crop_id: string
+          hidden: boolean | null
+          id: string
+          status: Database["public"]["Enums"]["bid_status"] | null
+          updated_at: string | null
+        }
+        Insert: {
+          bid_amount_per_quintal: number
+          bid_quantity_quintal: number
+          bidder_id: string
+          created_at?: string | null
+          crop_id: string
+          hidden?: boolean | null
+          id?: string
+          status?: Database["public"]["Enums"]["bid_status"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          bid_amount_per_quintal?: number
+          bid_quantity_quintal?: number
+          bidder_id?: string
+          created_at?: string | null
+          crop_id?: string
+          hidden?: boolean | null
+          id?: string
+          status?: Database["public"]["Enums"]["bid_status"] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bids_bidder_id_fkey"
+            columns: ["bidder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bids_crop_id_fkey"
+            columns: ["crop_id"]
+            isOneToOne: false
+            referencedRelation: "crops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crops: {
+        Row: {
+          created_at: string | null
+          expected_price_per_quintal: number
+          farmer_id: string
+          id: string
+          location_state: string
+          min_sale_quantity_quintal: number | null
+          name: string
+          quality_details: Json | null
+          status: Database["public"]["Enums"]["crop_status"] | null
+          stock_quintal: number
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          expected_price_per_quintal: number
+          farmer_id: string
+          id?: string
+          location_state: string
+          min_sale_quantity_quintal?: number | null
+          name: string
+          quality_details?: Json | null
+          status?: Database["public"]["Enums"]["crop_status"] | null
+          stock_quintal: number
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          expected_price_per_quintal?: number
+          farmer_id?: string
+          id?: string
+          location_state?: string
+          min_sale_quantity_quintal?: number | null
+          name?: string
+          quality_details?: Json | null
+          status?: Database["public"]["Enums"]["crop_status"] | null
+          stock_quintal?: number
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crops_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deals: {
+        Row: {
+          agreed_price_per_quintal: number
+          bidder_cancelled: boolean | null
+          bidder_id: string
+          bidder_rated: boolean | null
+          bidder_sealed: boolean | null
+          created_at: string | null
+          crop_id: string | null
+          farmer_cancelled: boolean | null
+          farmer_id: string
+          farmer_rated: boolean | null
+          farmer_sealed: boolean | null
+          id: string
+          penalty_amount: number | null
+          penalty_applied_to: string | null
+          quantity_quintal: number
+          status: Database["public"]["Enums"]["deal_status"] | null
+          updated_at: string | null
+        }
+        Insert: {
+          agreed_price_per_quintal: number
+          bidder_cancelled?: boolean | null
+          bidder_id: string
+          bidder_rated?: boolean | null
+          bidder_sealed?: boolean | null
+          created_at?: string | null
+          crop_id?: string | null
+          farmer_cancelled?: boolean | null
+          farmer_id: string
+          farmer_rated?: boolean | null
+          farmer_sealed?: boolean | null
+          id?: string
+          penalty_amount?: number | null
+          penalty_applied_to?: string | null
+          quantity_quintal: number
+          status?: Database["public"]["Enums"]["deal_status"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          agreed_price_per_quintal?: number
+          bidder_cancelled?: boolean | null
+          bidder_id?: string
+          bidder_rated?: boolean | null
+          bidder_sealed?: boolean | null
+          created_at?: string | null
+          crop_id?: string | null
+          farmer_cancelled?: boolean | null
+          farmer_id?: string
+          farmer_rated?: boolean | null
+          farmer_sealed?: boolean | null
+          id?: string
+          penalty_amount?: number | null
+          penalty_applied_to?: string | null
+          quantity_quintal?: number
+          status?: Database["public"]["Enums"]["deal_status"] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deals_bidder_id_fkey"
+            columns: ["bidder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_crop_id_fkey"
+            columns: ["crop_id"]
+            isOneToOne: false
+            referencedRelation: "crops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deals_farmer_id_fkey"
+            columns: ["farmer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policies: {
+        Row: {
+          content_html: string
+          created_at: string | null
+          effective_date: string
+          id: string
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          content_html: string
+          created_at?: string | null
+          effective_date: string
+          id?: string
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          content_html?: string
+          created_at?: string | null
+          effective_date?: string
+          id?: string
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          completed_deals_count: number | null
+          contact_number: string
+          created_at: string | null
+          date_of_birth: string | null
+          email: string
+          id: string
+          location_state: string
+          name: string
+          penalty_score: number | null
+          photo_url: string | null
+          recommendation_rating: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          completed_deals_count?: number | null
+          contact_number: string
+          created_at?: string | null
+          date_of_birth?: string | null
+          email: string
+          id: string
+          location_state: string
+          name: string
+          penalty_score?: number | null
+          photo_url?: string | null
+          recommendation_rating?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          completed_deals_count?: number | null
+          contact_number?: string
+          created_at?: string | null
+          date_of_birth?: string | null
+          email?: string
+          id?: string
+          location_state?: string
+          name?: string
+          penalty_score?: number | null
+          photo_url?: string | null
+          recommendation_rating?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          created_at: string | null
+          id: string
+          rating: number
+          reviewee_id: string
+          reviewer_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          rating: number
+          reviewee_id: string
+          reviewer_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          rating?: number
+          reviewee_id?: string
+          reviewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_reviewee_id_fkey"
+            columns: ["reviewee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_reviewer_id_fkey"
+            columns: ["reviewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "farmer" | "bidder" | "admin"
+      bid_status: "placed" | "accepted" | "rejected" | "cancelled" | "completed"
+      crop_status: "active" | "sold" | "cancelled"
+      deal_status: "pending" | "completed" | "cancelled" | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +487,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["farmer", "bidder", "admin"],
+      bid_status: ["placed", "accepted", "rejected", "cancelled", "completed"],
+      crop_status: ["active", "sold", "cancelled"],
+      deal_status: ["pending", "completed", "cancelled", "expired"],
+    },
   },
 } as const
