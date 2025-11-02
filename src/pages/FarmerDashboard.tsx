@@ -237,38 +237,40 @@ const FarmerDashboard = () => {
     <div className="min-h-screen bg-background">
       <NavigationBar />
       
-      <main className="container mx-auto px-4 pt-24 pb-12">
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
+      <main className="container mx-auto px-2 sm:px-4 pt-24 pb-12">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2">
             <div>
-              <h1 className="text-4xl font-bold text-foreground">{t('farmer.title')}</h1>
-              <p className="text-muted-foreground mt-1">{t('farmer.subtitle')}</p>
+              <h1 className="text-3xl sm:text-4xl font-bold text-foreground">{t('farmer.title')}</h1>
+              <p className="text-sm sm:text-base text-muted-foreground mt-1">{t('farmer.subtitle')}</p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
               <RatingDisplay rating={farmerRating} size="lg" />
               <CropPricePredictorDialog />
               <Button 
                 variant="outline" 
-                className="rounded-full"
+                className="rounded-full text-sm sm:text-base"
                 onClick={() => navigate("/policies")}
+                size="sm"
               >
-                <FileText className="h-4 w-4 mr-2" />
-                {t('farmer.policies')}
+                <FileText className="h-4 w-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">{t('farmer.policies')}</span>
+                <span className="sm:hidden">Policies</span>
               </Button>
             </div>
           </div>
         </div>
 
         <Tabs defaultValue="crops" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
-            <TabsTrigger value="crops" className="rounded-full">{t('farmer.myCrops')}</TabsTrigger>
-            <TabsTrigger value="bids" className="rounded-full">
+          <TabsList className="grid w-full grid-cols-3 mb-6 sm:mb-8 bg-muted rounded-full p-1">
+            <TabsTrigger value="crops" className="rounded-full text-xs sm:text-sm">{t('farmer.myCrops')}</TabsTrigger>
+            <TabsTrigger value="bids" className="rounded-full text-xs sm:text-sm">
               {t('farmer.bidsReceived')}
               {bidsReceived.length > 0 && (
-                <Badge className="ml-2 bg-primary text-primary-foreground">{bidsReceived.length}</Badge>
+                <Badge className="ml-1 sm:ml-2 bg-primary text-primary-foreground text-xs">{bidsReceived.length}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="deals" className="rounded-full">{t('farmer.myDeals')}</TabsTrigger>
+            <TabsTrigger value="deals" className="rounded-full text-xs sm:text-sm">{t('farmer.myDeals')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="crops" className="space-y-4">
@@ -294,7 +296,7 @@ const FarmerDashboard = () => {
                 <p className="text-muted-foreground">{t('farmer.noCropsYet')}</p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {crops.map((crop) => (
                   <Card
                     key={crop.id}
@@ -368,7 +370,7 @@ const FarmerDashboard = () => {
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                 {bidsReceived.map((bid) => (
                   <Card
                     key={bid.id}
@@ -438,7 +440,7 @@ const FarmerDashboard = () => {
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                 {deals.map((deal) => (
                   <Card
                     key={deal.id}

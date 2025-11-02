@@ -235,33 +235,35 @@ const BidderDashboard = () => {
     <div className="min-h-screen bg-background">
       <NavigationBar />
       
-      <main className="container mx-auto px-4 pt-24 pb-12">
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
+      <main className="container mx-auto px-2 sm:px-4 pt-24 pb-12">
+          <div className="mb-6 sm:mb-8">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <h1 className="text-4xl font-bold text-foreground mb-2">{t('bidder.title')}</h1>
-                <p className="text-muted-foreground">{t('bidder.subtitle')}</p>
+                <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">{t('bidder.title')}</h1>
+                <p className="text-sm sm:text-base text-muted-foreground">{t('bidder.subtitle')}</p>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                 <RatingDisplay rating={bidderRating} size="lg" />
                 <CropPricePredictorDialog />
                 <Button 
                   variant="outline" 
-                  className="rounded-full"
+                  className="rounded-full text-sm sm:text-base"
                   onClick={() => navigate("/policies")}
+                  size="sm"
                 >
-                  <FileText className="h-4 w-4 mr-2" />
-                  {t('bidder.policies')}
+                  <FileText className="h-4 w-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">{t('bidder.policies')}</span>
+                  <span className="sm:hidden">Policies</span>
                 </Button>
               </div>
             </div>
           </div>
 
         <Tabs defaultValue="browse" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
-            <TabsTrigger value="browse" className="rounded-full">{t('bidder.browseCrops')}</TabsTrigger>
-            <TabsTrigger value="mybids" className="rounded-full">{t('bidder.myBids')}</TabsTrigger>
-            <TabsTrigger value="mydeals" className="rounded-full">{t('bidder.myDeals')}</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-6 sm:mb-8 bg-muted rounded-full p-1">
+            <TabsTrigger value="browse" className="rounded-full text-xs sm:text-sm">{t('bidder.browseCrops')}</TabsTrigger>
+            <TabsTrigger value="mybids" className="rounded-full text-xs sm:text-sm">{t('bidder.myBids')}</TabsTrigger>
+            <TabsTrigger value="mydeals" className="rounded-full text-xs sm:text-sm">{t('bidder.myDeals')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
@@ -298,7 +300,7 @@ const BidderDashboard = () => {
                 <p className="text-muted-foreground">{t('bidder.noCropsMessage')}</p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {crops.map((crop) => (
                   <Card
                     key={crop.id}
@@ -375,7 +377,7 @@ const BidderDashboard = () => {
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                 {myBids.map((bid) => (
                   <Card
                     key={bid.id}
@@ -424,7 +426,7 @@ const BidderDashboard = () => {
                 </p>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
                 {myDeals.map((deal) => (
                   <Card
                     key={deal.id}

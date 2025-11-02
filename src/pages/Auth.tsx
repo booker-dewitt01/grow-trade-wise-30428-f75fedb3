@@ -163,7 +163,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8 group">
           <div className="h-12 w-12 rounded-full bg-gradient-hero flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
@@ -172,11 +172,11 @@ const Auth = () => {
           <span className="text-2xl font-bold text-foreground">AgriConnect</span>
         </Link>
 
-        <Card className="p-8 bg-gradient-card shadow-hover rounded-2xl border-border">
+        <Card className="p-6 sm:p-8 bg-gradient-card shadow-hover rounded-2xl border-border">
           <Tabs defaultValue="signup" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted rounded-full p-1">
-              <TabsTrigger value="signup" className="rounded-full">{t('auth.signup')}</TabsTrigger>
-              <TabsTrigger value="login" className="rounded-full">{t('auth.login')}</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-6 bg-muted rounded-full p-1">
+              <TabsTrigger value="signup" className="rounded-full text-xs sm:text-sm">{t('auth.signup')}</TabsTrigger>
+              <TabsTrigger value="login" className="rounded-full text-xs sm:text-sm">{t('auth.login')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signup">
