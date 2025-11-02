@@ -1,4 +1,6 @@
 
+-- Migration: 20251030043444
+
 -- Migration: 20251030040753
 
 -- Migration: 20251029120626
@@ -417,3 +419,60 @@ ADD COLUMN IF NOT EXISTS bidder_rated BOOLEAN DEFAULT false;
 -- Migration: 20251030042655
 -- Force types regeneration
 SELECT 1;
+
+
+-- Migration: 20251030043728
+-- Add indexes for better query performance
+CREATE INDEX IF NOT EXISTS idx_crops_farmer_id ON public.crops(farmer_id);
+CREATE INDEX IF NOT EXISTS idx_crops_status ON public.crops(status);
+CREATE INDEX IF NOT EXISTS idx_bids_crop_id ON public.bids(crop_id);
+CREATE INDEX IF NOT EXISTS idx_bids_bidder_id ON public.bids(bidder_id);
+CREATE INDEX IF NOT EXISTS idx_bids_status ON public.bids(status);
+CREATE INDEX IF NOT EXISTS idx_deals_farmer_id ON public.deals(farmer_id);
+CREATE INDEX IF NOT EXISTS idx_deals_bidder_id ON public.deals(bidder_id);
+CREATE INDEX IF NOT EXISTS idx_deals_status ON public.deals(status);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewee_id ON public.reviews(reviewee_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewer_id ON public.reviews(reviewer_id);
+
+-- Add composite indexes for common queries
+CREATE INDEX IF NOT EXISTS idx_crops_farmer_status ON public.crops(farmer_id, status);
+CREATE INDEX IF NOT EXISTS idx_bids_crop_status ON public.bids(crop_id, status);
+CREATE INDEX IF NOT EXISTS idx_deals_farmer_status ON public.deals(farmer_id, status);
+CREATE INDEX IF NOT EXISTS idx_deals_bidder_status ON public.deals(bidder_id, status);
+
+-- Migration: 20251030052211
+-- Add date_of_birth column to profiles table
+ALTER TABLE public.profiles 
+ADD COLUMN date_of_birth date;
+
+-- Update the handle_new_user function to include date_of_birth
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  -- Insert profile
+  INSERT INTO public.profiles (id, name, email, contact_number, location_state, date_of_birth)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'name', 'User'),
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'contact_number', ''),
+    COALESCE(NEW.raw_user_meta_data->>'location_state', 'Maharashtra'),
+    COALESCE((NEW.raw_user_meta_data->>'date_of_birth')::date, NULL)
+  );
+  
+  -- Insert user role (from metadata)
+  IF NEW.raw_user_meta_data->>'role' IS NOT NULL THEN
+    INSERT INTO public.user_roles (user_id, role)
+    VALUES (
+      NEW.id,
+      (NEW.raw_user_meta_data->>'role')::app_role
+    );
+  END IF;
+  
+  RETURN NEW;
+END;
+$$;
