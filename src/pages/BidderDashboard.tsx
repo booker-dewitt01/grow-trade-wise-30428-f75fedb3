@@ -307,7 +307,7 @@ const BidderDashboard = () => {
                     className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
                   >
                     <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
+                      <h3 className="text-xl font-semibold text-foreground">{t(`crop.${crop.name}`)}</h3>
                       <Badge className="bg-primary text-primary-foreground">
                         {crop.quality_details?.grade || t('bidder.standard')}
                       </Badge>
@@ -322,7 +322,7 @@ const BidderDashboard = () => {
                       </p>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <MapPin className="h-3 w-3" />
-                        <span>{crop.location_state}</span>
+                        <span>{t(`state.${crop.location_state}`)}</span>
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {t('bidder.posted')} <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
@@ -385,7 +385,7 @@ const BidderDashboard = () => {
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div>
-                        <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name ? t(`crop.${bid.crop.name}`) : ''}</h3>
                         <p className="text-sm text-muted-foreground">{t('bidder.farmer')} {bid.crop?.farmer?.name}</p>
                       </div>
                       <Badge className={
@@ -434,7 +434,7 @@ const BidderDashboard = () => {
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name ? t(`crop.${deal.crop.name}`) : ''}</h3>
                         <div className="flex items-center gap-2">
                           <p className="text-sm text-muted-foreground">{t('bidder.with')} {deal.farmer?.name}</p>
                           <Button

@@ -237,7 +237,7 @@ const Profile = () => {
                       <MapPin className="h-5 w-5 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">{t('profile.location')}</p>
-                        <p className="font-medium text-foreground">{profile?.location_state}</p>
+                        <p className="font-medium text-foreground">{profile?.location_state ? t(`state.${profile.location_state}`) : ''}</p>
                       </div>
                     </div>
 

@@ -303,7 +303,7 @@ const FarmerDashboard = () => {
                     className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
                   >
                     <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
+                      <h3 className="text-xl font-semibold text-foreground">{t(`crop.${crop.name}`)}</h3>
                       <Badge className="bg-primary text-primary-foreground">
                         {crop.quality_details?.grade || t('farmer.standard')}
                       </Badge>
@@ -317,7 +317,7 @@ const FarmerDashboard = () => {
                         {t('farmer.expected')} <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {t('farmer.location')} <span className="font-medium text-foreground">{crop.location_state}</span>
+                        {t('farmer.location')} <span className="font-medium text-foreground">{t(`state.${crop.location_state}`)}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {t('farmer.status')} <span className="font-medium text-foreground capitalize">{crop.status}</span>
@@ -377,7 +377,7 @@ const FarmerDashboard = () => {
                     className="p-6 bg-gradient-card shadow-soft hover:shadow-hover transition-all duration-300 rounded-2xl border-border"
                   >
                   <div className="flex items-start justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
+                      <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name ? t(`crop.${bid.crop.name}`) : ''}</h3>
                       <Badge className="bg-primary/10 text-primary">{t('farmer.new')}</Badge>
                     </div>
 
@@ -389,7 +389,7 @@ const FarmerDashboard = () => {
                       </Avatar>
                       <div className="flex-1">
                         <p className="font-medium text-foreground">{bid.bidder?.name}</p>
-                        <p className="text-sm text-muted-foreground">{bid.bidder?.location_state}</p>
+                        <p className="text-sm text-muted-foreground">{t(`state.${bid.bidder?.location_state}`)}</p>
                         <RatingDisplay rating={bid.bidder?.recommendation_rating || 5.0} size="sm" />
                       </div>
                     </div>
@@ -448,7 +448,7 @@ const FarmerDashboard = () => {
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
+                        <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name ? t(`crop.${deal.crop.name}`) : ''}</h3>
                         <div className="flex items-center gap-2">
                           <p className="text-sm text-muted-foreground">{t('farmer.with')} {deal.bidder?.name}</p>
                           <Button

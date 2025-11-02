@@ -201,7 +201,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                     <SelectContent className="max-h-[300px] bg-background">
                       {CROPS.map((crop) => (
                         <SelectItem key={crop} value={crop}>
-                          {crop}
+                          {t(`crop.${crop}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -270,7 +270,7 @@ const CropFormDialog = ({ open, onOpenChange, crop, onSuccess }: CropFormDialogP
                     <SelectContent className="max-h-[300px] bg-background">
                       {STATES.map((state) => (
                         <SelectItem key={state} value={state}>
-                          {state}
+                          {t(`state.${state}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>

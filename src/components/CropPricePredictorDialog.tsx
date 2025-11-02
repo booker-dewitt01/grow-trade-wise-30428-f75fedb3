@@ -137,7 +137,7 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
               <SelectContent>
                 {Object.keys(cropMap).map((crop) => (
                   <SelectItem key={crop} value={crop}>
-                    {crop}
+                    {t(`crop.${crop}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -153,7 +153,7 @@ const CropPricePredictorDialog = ({ trigger }: CropPricePredictorDialogProps) =>
               <SelectContent>
                 {Object.keys(stateMap).map((state) => (
                   <SelectItem key={state} value={state}>
-                    {state}
+                    {t(`state.${state}`)}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -106,7 +106,7 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
         {step === "enter" ? (
           <div className="space-y-6 py-4">
             <div className="space-y-2">
-              <h3 className="font-semibold text-lg text-foreground">{crop.name}</h3>
+              <h3 className="font-semibold text-lg text-foreground">{t(`crop.${crop.name}`)}</h3>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <span>{t('bidDialog.available')}: {crop.stock_quintal} {t('toast.quintal')}</span>
                 <span>•</span>
@@ -182,7 +182,7 @@ const BidDialog = ({ open, onOpenChange, crop, onSuccess }: BidDialogProps) => {
             <div className="bg-accent/50 p-4 rounded-xl space-y-3">
               <div className="flex justify-between items-start">
                 <span className="text-sm text-muted-foreground">{t('bidDialog.crop')}</span>
-                <span className="font-semibold text-foreground text-right">{crop.name}</span>
+                <span className="font-semibold text-foreground text-right">{t(`crop.${crop.name}`)}</span>
               </div>
               <div className="flex justify-between items-start">
                 <span className="text-sm text-muted-foreground">{t('bidDialog.quantity')}</span>

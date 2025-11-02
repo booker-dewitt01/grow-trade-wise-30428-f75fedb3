@@ -46,7 +46,7 @@ const FarmerProfileDialog = ({ open, onOpenChange, farmer }: FarmerProfileDialog
               <h3 className="text-xl font-semibold text-foreground">{farmer.name}</h3>
               <div className="flex items-center gap-2 mt-1">
                 <MapPin className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">{farmer.location}</span>
+                <span className="text-sm text-muted-foreground">{t(`state.${farmer.location}`)}</span>
               </div>
               <div className="mt-2">
                 <RatingDisplay rating={farmer.rating} size="sm" />

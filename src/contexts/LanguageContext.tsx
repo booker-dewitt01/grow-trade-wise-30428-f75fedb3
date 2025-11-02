@@ -10,6 +10,40 @@ interface LanguageContextType {
 
 const translations = {
   en: {
+    // States
+    'state.Andhra Pradesh': 'Andhra Pradesh',
+    'state.Assam': 'Assam',
+    'state.Bihar': 'Bihar',
+    'state.Gujarat': 'Gujarat',
+    'state.Haryana': 'Haryana',
+    'state.Maharashtra': 'Maharashtra',
+    'state.Punjab': 'Punjab',
+    'state.Rajasthan': 'Rajasthan',
+    'state.Tamil Nadu': 'Tamil Nadu',
+    'state.Uttar Pradesh': 'Uttar Pradesh',
+    'state.West Bengal': 'West Bengal',
+    
+    // Crops
+    'crop.Arhar (Tur Dal)': 'Arhar (Tur Dal)',
+    'crop.Bajra': 'Bajra',
+    'crop.Barje': 'Barje',
+    'crop.Barley': 'Barley',
+    'crop.Chillies': 'Chillies',
+    'crop.Coconut': 'Coconut',
+    'crop.Cotton': 'Cotton',
+    'crop.Groundnut': 'Groundnut',
+    'crop.Jowar': 'Jowar',
+    'crop.Jower': 'Jower',
+    'crop.Maize': 'Maize',
+    'crop.Onion': 'Onion',
+    'crop.Potato': 'Potato',
+    'crop.Ragi': 'Ragi',
+    'crop.Rice': 'Rice',
+    'crop.Soyabean': 'Soyabean',
+    'crop.Tomato': 'Tomato',
+    'crop.Turmeric': 'Turmeric',
+    'crop.Wheat': 'Wheat',
+    
     // Navigation
     'nav.home': 'Home',
     'nav.profile': 'Profile',
@@ -384,6 +418,40 @@ const translations = {
     'dashboard.cancelAcceptedBidWarning': 'Cancelling an accepted bid will result in a penalty. Continue?',
   },
   hi: {
+    // States
+    'state.Andhra Pradesh': 'आंध्र प्रदेश',
+    'state.Assam': 'असम',
+    'state.Bihar': 'बिहार',
+    'state.Gujarat': 'गुजरात',
+    'state.Haryana': 'हरियाणा',
+    'state.Maharashtra': 'महाराष्ट्र',
+    'state.Punjab': 'पंजाब',
+    'state.Rajasthan': 'राजस्थान',
+    'state.Tamil Nadu': 'तमिलनाडु',
+    'state.Uttar Pradesh': 'उत्तर प्रदेश',
+    'state.West Bengal': 'पश्चिम बंगाल',
+    
+    // Crops
+    'crop.Arhar (Tur Dal)': 'अरहर (तूर दाल)',
+    'crop.Bajra': 'बाजरा',
+    'crop.Barje': 'बरजे',
+    'crop.Barley': 'जौ',
+    'crop.Chillies': 'मिर्च',
+    'crop.Coconut': 'नारियल',
+    'crop.Cotton': 'कपास',
+    'crop.Groundnut': 'मूंगफली',
+    'crop.Jowar': 'ज्वार',
+    'crop.Jower': 'ज्वार',
+    'crop.Maize': 'मक्का',
+    'crop.Onion': 'प्याज',
+    'crop.Potato': 'आलू',
+    'crop.Ragi': 'रागी',
+    'crop.Rice': 'चावल',
+    'crop.Soyabean': 'सोयाबीन',
+    'crop.Tomato': 'टमाटर',
+    'crop.Turmeric': 'हल्दी',
+    'crop.Wheat': 'गेहूं',
+    
     // Navigation
     'nav.home': 'होम',
     'nav.profile': 'प्रोफ़ाइल',

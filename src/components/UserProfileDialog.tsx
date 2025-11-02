@@ -59,7 +59,7 @@ const UserProfileDialog = ({ open, onOpenChange, user }: UserProfileDialogProps)
               <MapPin className="h-5 w-5 text-primary flex-shrink-0" />
               <div>
                 <p className="text-sm text-muted-foreground">{t('userProfile.location')}</p>
-                <p className="font-medium text-foreground">{user.location}</p>
+                <p className="font-medium text-foreground">{t(`state.${user.location}`)}</p>
               </div>
             </div>
 
