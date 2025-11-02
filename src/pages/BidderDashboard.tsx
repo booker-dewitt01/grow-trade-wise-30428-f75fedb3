@@ -69,7 +69,7 @@ const BidderDashboard = () => {
       setCrops(data || []);
     } catch (error: any) {
       console.error("Error fetching crops:", error);
-      toast.error("Failed to load crops");
+      toast.error(t('toast.failedLoadCrops'));
     } finally {
       setLoading(false);
     }
@@ -91,7 +91,7 @@ const BidderDashboard = () => {
       setMyBids(data || []);
     } catch (error: any) {
       console.error("Error fetching bids:", error);
-      toast.error("Failed to load your bids");
+      toast.error(t('toast.failedLoadBids'));
     }
   };
 
@@ -142,7 +142,7 @@ const BidderDashboard = () => {
           .eq("id", bidId);
 
         if (error) throw error;
-        toast.success("Bid cancelled");
+        toast.success(t('toast.bidCancelled'));
       } else if (bidStatus === "accepted") {
         const { data: bidData } = await supabase
           .from("bids")
@@ -164,7 +164,7 @@ const BidderDashboard = () => {
           });
 
           if (response.error) throw response.error;
-          toast.success("Deal cancelled");
+          toast.success(t('toast.bidCancelled'));
         }
       }
 
@@ -172,7 +172,7 @@ const BidderDashboard = () => {
       fetchMyDeals();
     } catch (error: any) {
       console.error("Error cancelling bid:", error);
-      toast.error(error.message || "Failed to cancel bid");
+      toast.error(error.message || t('toast.failedCancelBid'));
     }
   };
 
@@ -185,11 +185,11 @@ const BidderDashboard = () => {
       if (response.error) throw response.error;
       
       const bothSealed = response.data?.data?.bothSealed;
-      toast.success(bothSealed ? "Deal completed! You can now rate each other." : "Deal sealed. Waiting for other party.");
+      toast.success(bothSealed ? t('toast.dealCompletedRate') : t('toast.dealSealedWaiting'));
       fetchMyDeals();
     } catch (error: any) {
       console.error("Error sealing deal:", error);
-      toast.error(error.message || "Failed to seal deal");
+      toast.error(error.message || t('toast.failedSealDeal'));
     }
   };
 
@@ -203,13 +203,13 @@ const BidderDashboard = () => {
 
       if (response.error) throw response.error;
       
-      toast.success("Deal cancelled. Your rating has been adjusted.");
+      toast.success(t('toast.dealCancelledPenalty'));
       fetchMyDeals();
       setCancelDialogOpen(false);
       setSelectedDealId(null);
     } catch (error: any) {
       console.error("Error cancelling deal:", error);
-      toast.error(error.message || "Failed to cancel deal");
+      toast.error(error.message || t('toast.failedCancelDeal'));
     }
   };
 
@@ -236,39 +236,39 @@ const BidderDashboard = () => {
       <NavigationBar />
       
       <main className="container mx-auto px-4 pt-24 pb-12">
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold text-foreground mb-2">Bidder Dashboard</h1>
-              <p className="text-muted-foreground">Browse crops and place smart bids</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <RatingDisplay rating={bidderRating} size="lg" />
-              <CropPricePredictorDialog />
-              <Button 
-                variant="outline" 
-                className="rounded-full"
-                onClick={() => navigate("/policies")}
-              >
-                <FileText className="h-4 w-4 mr-2" />
-                Policies
-              </Button>
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-4xl font-bold text-foreground mb-2">{t('bidder.title')}</h1>
+                <p className="text-muted-foreground">{t('bidder.subtitle')}</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <RatingDisplay rating={bidderRating} size="lg" />
+                <CropPricePredictorDialog />
+                <Button 
+                  variant="outline" 
+                  className="rounded-full"
+                  onClick={() => navigate("/policies")}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  {t('bidder.policies')}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
 
         <Tabs defaultValue="browse" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-muted rounded-full p-1">
-            <TabsTrigger value="browse" className="rounded-full">Browse Crops</TabsTrigger>
-            <TabsTrigger value="mybids" className="rounded-full">My Bids</TabsTrigger>
-            <TabsTrigger value="mydeals" className="rounded-full">My Deals</TabsTrigger>
+            <TabsTrigger value="browse" className="rounded-full">{t('bidder.browseCrops')}</TabsTrigger>
+            <TabsTrigger value="mybids" className="rounded-full">{t('bidder.myBids')}</TabsTrigger>
+            <TabsTrigger value="mydeals" className="rounded-full">{t('bidder.myDeals')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse" className="space-y-6">
             <div className="flex items-center gap-3 mb-6 p-4 bg-primary/5 rounded-2xl border border-primary/20">
               <AlertTriangle className="h-5 w-5 text-primary" />
               <p className="text-sm text-muted-foreground">
-                Minimum bid quantity: 40 kg. Cancelling an accepted deal will result in penalties.
+                {t('bidder.minBidWarning')}
               </p>
             </div>
 
@@ -276,7 +276,7 @@ const BidderDashboard = () => {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search crops by name or type..."
+                  placeholder={t('bidder.searchPlaceholder')}
                   className="pl-10 rounded-full border-border"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -285,8 +285,8 @@ const BidderDashboard = () => {
             </div>
 
             <div className="mb-4">
-              <h2 className="text-2xl font-semibold text-foreground mb-2">Available Crops</h2>
-              <p className="text-sm text-muted-foreground">Browse and place bids on listed crops</p>
+              <h2 className="text-2xl font-semibold text-foreground mb-2">{t('bidder.availableCrops')}</h2>
+              <p className="text-sm text-muted-foreground">{t('bidder.availableCropsDesc')}</p>
             </div>
 
             {loading ? (
@@ -295,7 +295,7 @@ const BidderDashboard = () => {
               </Card>
             ) : crops.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
-                <p className="text-muted-foreground">No crops available at the moment</p>
+                <p className="text-muted-foreground">{t('bidder.noCropsMessage')}</p>
               </Card>
             ) : (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -307,27 +307,27 @@ const BidderDashboard = () => {
                     <div className="flex justify-between items-start mb-4">
                       <h3 className="text-xl font-semibold text-foreground">{crop.name}</h3>
                       <Badge className="bg-primary text-primary-foreground">
-                        {crop.quality_details?.grade || "Standard"}
+                        {crop.quality_details?.grade || t('bidder.standard')}
                       </Badge>
                     </div>
 
                     <div className="space-y-3 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Stock: <span className="font-medium text-foreground">{crop.stock_quintal} quintal available</span>
+                        {t('bidder.stock')} <span className="font-medium text-foreground">{crop.stock_quintal} {t('bidder.quintalAvailable')}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Expected: <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
+                        {t('bidder.expected')} <span className="font-medium text-primary">₹{crop.expected_price_per_quintal}/quintal</span>
                       </p>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <MapPin className="h-3 w-3" />
                         <span>{crop.location_state}</span>
                       </div>
                       <p className="text-sm text-muted-foreground">
-                        Posted: <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
+                        {t('bidder.posted')} <span className="font-medium text-foreground">{format(new Date(crop.created_at), 'MMM dd, yyyy')}</span>
                       </p>
                       <div className="flex items-center justify-between pt-2 border-t border-border">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm text-muted-foreground">Farmer:</span>
+                          <span className="text-sm text-muted-foreground">{t('bidder.farmer')}</span>
                           <RatingDisplay rating={crop.farmer?.recommendation_rating || 5.0} size="sm" />
                         </div>
                         <Button
@@ -347,7 +347,7 @@ const BidderDashboard = () => {
                           }}
                         >
                           <User className="h-3 w-3 mr-1" />
-                          View
+                          {t('bidder.view')}
                         </Button>
                       </div>
                     </div>
@@ -371,7 +371,7 @@ const BidderDashboard = () => {
             {myBids.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
                 <p className="text-muted-foreground">
-                  Your placed bids will appear here
+                  {t('bidder.noBidsMessage')}
                 </p>
               </Card>
             ) : (
@@ -384,7 +384,7 @@ const BidderDashboard = () => {
                     <div className="flex items-start justify-between mb-4">
                       <div>
                         <h3 className="text-lg font-semibold text-foreground">{bid.crop?.name}</h3>
-                        <p className="text-sm text-muted-foreground">Farmer: {bid.crop?.farmer?.name}</p>
+                        <p className="text-sm text-muted-foreground">{t('bidder.farmer')} {bid.crop?.farmer?.name}</p>
                       </div>
                       <Badge className={
                         bid.status === "accepted" ? "bg-green-500/10 text-green-500" :
@@ -398,16 +398,16 @@ const BidderDashboard = () => {
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Your Bid: <span className="font-semibold text-primary">₹{bid.bid_amount_per_quintal}/quintal</span>
+                        {t('bidder.yourBid')} <span className="font-semibold text-primary">₹{bid.bid_amount_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Quantity: <span className="font-medium text-foreground">{bid.bid_quantity_quintal} quintal</span>
+                        {t('bidder.quantity')} <span className="font-medium text-foreground">{bid.bid_quantity_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Total: <span className="font-semibold text-primary">₹{(bid.bid_amount_per_quintal * bid.bid_quantity_quintal).toFixed(2)}</span>
+                        {t('bidder.total')} <span className="font-semibold text-primary">₹{(bid.bid_amount_per_quintal * bid.bid_quantity_quintal).toFixed(2)}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Contact: <span className="font-medium text-foreground">{bid.crop?.farmer?.contact_number}</span>
+                        {t('bidder.contact')} <span className="font-medium text-foreground">{bid.crop?.farmer?.contact_number}</span>
                       </p>
                     </div>
                   </Card>
@@ -420,7 +420,7 @@ const BidderDashboard = () => {
             {myDeals.length === 0 ? (
               <Card className="p-8 text-center bg-gradient-card shadow-soft rounded-2xl">
                 <p className="text-muted-foreground">
-                  Your deals will appear here once bids are accepted
+                  {t('bidder.noDealsMessage')}
                 </p>
               </Card>
             ) : (
@@ -434,7 +434,7 @@ const BidderDashboard = () => {
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-foreground">{deal.crop?.name}</h3>
                         <div className="flex items-center gap-2">
-                          <p className="text-sm text-muted-foreground">with {deal.farmer?.name}</p>
+                          <p className="text-sm text-muted-foreground">{t('bidder.with')} {deal.farmer?.name}</p>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -451,7 +451,7 @@ const BidderDashboard = () => {
                             }}
                           >
                             <User className="h-3 w-3 mr-1" />
-                            View Profile
+                            {t('bidder.viewProfile')}
                           </Button>
                         </div>
                       </div>
@@ -460,27 +460,27 @@ const BidderDashboard = () => {
                         deal.status === "expired" && (deal.farmer_cancelled || deal.bidder_cancelled) ? "bg-red-500/10 text-red-500" :
                         "bg-primary/10 text-primary"
                       }>
-                        {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled ? "Completed" :
-                         deal.status === "expired" ? "Cancelled" : deal.status}
+                        {deal.status === "expired" && deal.farmer_sealed && deal.bidder_sealed && !deal.farmer_cancelled && !deal.bidder_cancelled ? t('bidder.completed') :
+                         deal.status === "expired" ? t('bidder.cancelled') : deal.status}
                       </Badge>
                     </div>
 
                     <div className="space-y-2 mb-4">
                       <p className="text-sm text-muted-foreground">
-                        Quantity: <span className="font-medium text-foreground">{deal.quantity_quintal} quintal</span>
+                        {t('bidder.quantity')} <span className="font-medium text-foreground">{deal.quantity_quintal} quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Price: <span className="font-semibold text-primary">₹{deal.agreed_price_per_quintal}/quintal</span>
+                        {t('bidder.price')} <span className="font-semibold text-primary">₹{deal.agreed_price_per_quintal}/quintal</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Total: <span className="font-semibold text-primary">₹{(deal.agreed_price_per_quintal * deal.quantity_quintal).toFixed(2)}</span>
+                        {t('bidder.total')} <span className="font-semibold text-primary">₹{(deal.agreed_price_per_quintal * deal.quantity_quintal).toFixed(2)}</span>
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Contact: <span className="font-medium text-foreground">{deal.farmer?.contact_number}</span>
+                        {t('bidder.contact')} <span className="font-medium text-foreground">{deal.farmer?.contact_number}</span>
                       </p>
                       {deal.penalty_amount > 0 && (
                         <p className="text-sm text-destructive">
-                          Penalty: ₹{deal.penalty_amount} ({deal.penalty_applied_to})
+                          {t('bidder.penalty')} ₹{deal.penalty_amount} ({deal.penalty_applied_to})
                         </p>
                       )}
                     </div>
@@ -492,21 +492,21 @@ const BidderDashboard = () => {
                           onClick={() => handleSealDeal(deal.id)}
                         >
                           <Handshake className="h-4 w-4 mr-1" />
-                          Seal Deal
+                          {t('bidder.sealDeal')}
                         </Button>
                         <Button 
                           variant="outline" 
                           className="flex-1 rounded-full text-destructive"
                           onClick={() => openCancelDialog(deal.id)}
                         >
-                          Cancel
+                          {t('bidder.cancel')}
                         </Button>
                       </div>
                     )}
                     
                     {deal.status === "pending" && deal.bidder_sealed && !deal.farmer_sealed && (
                       <div className="text-center py-3 px-4 bg-primary/5 rounded-lg">
-                        <p className="text-sm text-muted-foreground">✓ You sealed this deal. Waiting for farmer to seal.</p>
+                        <p className="text-sm text-muted-foreground">{t('bidder.sealedWaiting')}</p>
                       </div>
                     )}
                     
@@ -515,13 +515,13 @@ const BidderDashboard = () => {
                         className="w-full rounded-full bg-primary hover:bg-primary-dark"
                         onClick={() => openRatingDialog(deal)}
                       >
-                        Rate {deal.farmer?.name}
+                        {t('bidder.rate')} {deal.farmer?.name}
                       </Button>
                     )}
                     
                     {deal.bidder_rated && deal.farmer_rated && (
                       <div className="text-center py-2">
-                        <p className="text-sm text-muted-foreground">✓ Both parties have rated this deal</p>
+                        <p className="text-sm text-muted-foreground">{t('bidder.bothRated')}</p>
                       </div>
                     )}
                   </Card>
@@ -557,15 +557,15 @@ const BidderDashboard = () => {
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this deal?</AlertDialogTitle>
+            <AlertDialogTitle>{t('bidder.cancelTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Canceling this deal will slightly lower your reliability rating. This helps maintain trust in the community.
+              {t('bidder.cancelMessage')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep Deal</AlertDialogCancel>
+            <AlertDialogCancel>{t('bidder.keepDeal')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleCancelDeal} className="bg-destructive hover:bg-destructive/90">
-              Yes, Cancel Deal
+              {t('bidder.confirmCancel')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
