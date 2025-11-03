@@ -97,7 +97,61 @@ function calculatePriceScore(price: number, minPrice: number, maxPrice: number):
 }
 
 /**
+ * Apply controlled randomization to prevent recommendation stagnation
+ * @param scoredCrops - Array of crops with scores, sorted by score descending
+ * @param windowSize - Size of each window for randomization
+ * @param randomizationProb - Probability of applying randomization (0-1)
+ * @returns Randomized array of scored crops
+ */
+function applyControlledRandomization(
+  scoredCrops: CropWithScore[],
+  windowSize: number = 10,
+  randomizationProb: number = 0.2
+): CropWithScore[] {
+  if (scoredCrops.length <= windowSize) {
+    return scoredCrops; // Not enough items to apply windowing
+  }
+
+  const result = [...scoredCrops];
+  
+  // (a) Randomization within Last Window
+  const lastWindowStart = Math.floor((result.length - 1) / windowSize) * windowSize;
+  const lastWindowEnd = result.length;
+  
+  if (Math.random() < randomizationProb && lastWindowEnd > lastWindowStart) {
+    shuffleWindow(result, lastWindowStart, lastWindowEnd);
+  }
+
+  // (b) Overlapping Window Adjustment
+  // For crops list, apply to middle overlapping segment if it exists
+  if (result.length >= 25) {
+    const overlapStart = 15;
+    const overlapEnd = Math.min(25, result.length);
+    
+    if (Math.random() < randomizationProb) {
+      shuffleWindow(result, overlapStart, overlapEnd);
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Shuffle items within a specific window of an array
+ * @param arr - Array to shuffle
+ * @param start - Start index (inclusive)
+ * @param end - End index (exclusive)
+ */
+function shuffleWindow<T>(arr: T[], start: number, end: number): void {
+  for (let i = end - 1; i > start; i--) {
+    const j = start + Math.floor(Math.random() * (i - start + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+/**
  * Orders crop recommendations for a bidder using weighted scoring algorithm
+ * with controlled randomization for diversity
  * @param bidderId - The ID of the bidder
  * @param isSearchUsed - Whether the user searched or is viewing general recommendations
  * @returns Array of recommended crops (max 25)
@@ -170,7 +224,7 @@ export async function orderRecommendations(
     const maxPrice = Math.max(...prices);
 
     // Score each crop
-    const scoredCrops: CropWithScore[] = crops.map(crop => {
+    let scoredCrops: CropWithScore[] = crops.map(crop => {
       const recencyScore = calculateRecencyScore(crop.created_at);
       const proximityScore = calculateProximityScore(bidderState, crop.location_state);
       const userPrefScore = calculateUserPreferenceScore(crop.type, userInteractions, totalInteractions);
@@ -187,8 +241,16 @@ export async function orderRecommendations(
       return { crop, score: finalScore };
     });
 
-    // Sort by score descending and return top 25
+    // Sort by score descending
     scoredCrops.sort((a, b) => b.score - a.score);
+
+    // Apply controlled randomization for diversity
+    // Skip randomization if search is being used (maintain search relevance)
+    if (!isSearchUsed) {
+      scoredCrops = applyControlledRandomization(scoredCrops, 10, 0.2);
+    }
+
+    // Return top 25
     return scoredCrops.slice(0, 25).map(sc => sc.crop);
 
   } catch (error) {
