@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
+import { orderRecommendations } from "@/utils/recommendations";
 
 const BidderDashboard = () => {
   const navigate = useNavigate();
@@ -50,23 +51,25 @@ const BidderDashboard = () => {
 
   const fetchCrops = async () => {
     try {
-      let query = supabase
-        .from("crops")
-        .select(`
-          *,
-          farmer:profiles!crops_farmer_id_fkey(name, contact_number, location_state, recommendation_rating)
-        `)
-        .eq("status", "active")
-        .order("created_at", { ascending: false });
-
-      if (searchQuery) {
-        query = query.or(`name.ilike.%${searchQuery}%,type.ilike.%${searchQuery}%`);
+      if (!user?.id) {
+        setLoading(false);
+        return;
       }
 
-      const { data, error } = await query;
+      // Use recommendation engine with search filtering if needed
+      const isSearchUsed = searchQuery.length > 0;
+      let recommendedCrops = await orderRecommendations(user.id, isSearchUsed);
 
-      if (error) throw error;
-      setCrops(data || []);
+      // Apply search filter if query exists
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        recommendedCrops = recommendedCrops.filter(crop => 
+          crop.name?.toLowerCase().includes(query) || 
+          crop.type?.toLowerCase().includes(query)
+        );
+      }
+
+      setCrops(recommendedCrops);
     } catch (error: any) {
       console.error("Error fetching crops:", error);
       toast.error(t('toast.failedLoadCrops'));
